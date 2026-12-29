@@ -336,6 +336,39 @@
             return `<img class="${className}" src="${escapeHtml(image)}" alt="Hình minh họa" loading="lazy">`;
         }
 
+        function renderQuestionVisual(question, index) {
+            if (question.image) return renderExamImage(question.image);
+            const content = String(question.content || "").toLowerCase();
+            let category = "Mô hình bài toán";
+            let drawing = '<circle cx="220" cy="85" r="44" fill="#dbeafe" stroke="#2563eb" stroke-width="5"/><path d="M220 41v88M176 85h88" stroke="#2563eb" stroke-width="4"/>';
+
+            if (/tam giác|hình vuông|hình chữ nhật|hình bình hành|hình thoi|góc|cạnh|trục|đoạn thẳng|điểm|trung điểm|bán kính|đường tròn|độ dài/.test(content)) {
+                category = "Hình học";
+                drawing = '<polygon points="95,145 220,38 345,145" fill="#fef3c7" stroke="#2563eb" stroke-width="6"/><line x1="220" y1="38" x2="220" y2="145" stroke="#16a34a" stroke-width="5"/><circle cx="220" cy="145" r="7" fill="#dc2626"/>';
+            } else if (/phân số|hỗn số|tử|mẫu|chia|phần/.test(content)) {
+                category = "Phân số";
+                drawing = '<rect x="62" y="38" width="276" height="112" rx="12" fill="#f8fafc" stroke="#2563eb" stroke-width="5"/><line x1="62" y1="94" x2="338" y2="94" stroke="#2563eb" stroke-width="4"/><rect x="62" y="38" width="138" height="56" fill="#bfdbfe"/>';
+            } else if (/vector|vectơ|tọa độ|trọng tâm|tích vô hướng/.test(content)) {
+                category = "Vectơ - tọa độ";
+                drawing = '<line x1="74" y1="145" x2="330" y2="48" stroke="#2563eb" stroke-width="7"/><polygon points="330,48 295,53 307,82" fill="#2563eb"/><line x1="74" y1="145" x2="74" y2="38" stroke="#94a3b8" stroke-width="3"/><line x1="74" y1="145" x2="340" y2="145" stroke="#94a3b8" stroke-width="3"/>';
+            } else if (/tập hợp|giao|hợp|phủ định|mệnh đề|khoảng|đoạn/.test(content)) {
+                category = "Tập hợp";
+                drawing = '<circle cx="145" cy="92" r="70" fill="#dbeafe" fill-opacity=".7" stroke="#2563eb" stroke-width="5"/><circle cx="255" cy="92" r="70" fill="#dcfce7" fill-opacity=".7" stroke="#16a34a" stroke-width="5"/>';
+            } else if (/trung bình|trung vị|mốt|dữ liệu|thống kê|tứ phân vị/.test(content)) {
+                category = "Thống kê";
+                drawing = '<rect x="82" y="120" width="42" height="35" fill="#bfdbfe"/><rect x="150" y="92" width="42" height="63" fill="#60a5fa"/><rect x="218" y="55" width="42" height="100" fill="#2563eb"/><rect x="286" y="78" width="42" height="77" fill="#93c5fd"/>';
+            } else if (/sin|cos|tan|lượng giác/.test(content)) {
+                category = "Lượng giác";
+                drawing = '<circle cx="200" cy="92" r="78" fill="#f8fafc" stroke="#2563eb" stroke-width="5"/><line x1="122" y1="92" x2="278" y2="92" stroke="#94a3b8" stroke-width="3"/><line x1="200" y1="14" x2="200" y2="170" stroke="#94a3b8" stroke-width="3"/><line x1="200" y1="92" x2="255" y2="47" stroke="#dc2626" stroke-width="6"/>';
+            } else if (/phương trình|bất phương trình|nghiệm|parabol|hàm số|đồ thị/.test(content)) {
+                category = "Đại số";
+                drawing = '<path d="M65 145Q200 -10 335 145" fill="none" stroke="#2563eb" stroke-width="7"/><line x1="200" y1="15" x2="200" y2="165" stroke="#94a3b8" stroke-width="3"/><line x1="55" y1="145" x2="345" y2="145" stroke="#94a3b8" stroke-width="3"/>';
+            }
+
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="190" viewBox="0 0 400 190"><rect width="400" height="190" rx="16" fill="#f8fafc" stroke="#dbeafe" stroke-width="3"/>${drawing}<rect x="10" y="10" width="162" height="28" rx="14" fill="#2563eb"/><text x="91" y="29" text-anchor="middle" font-family="Segoe UI,Arial" font-size="14" fill="white">Câu ${index + 1}: ${category}</text></svg>`;
+            return `<img class="question-image" src="data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}" alt="${escapeHtml(category)} - Câu ${index + 1}" loading="lazy">`;
+        }
+
         function renderLatexText(value) {
             const text = String(value ?? "");
             if (!window.katex) return escapeHtml(text);
@@ -494,9 +527,12 @@ if (examIdFromUrl) {
             document.getElementById("studentNamePage").classList.remove("hidden");
             const oldImage = document.getElementById("studentExamImage");
             if (oldImage) oldImage.remove();
-            if (selectedExam.image) {
+            const examImage = selectedExam.image || (String(selectedExam.grade) === "10"
+                ? "images/toan10-de1.svg"
+                : "images/toan6-de1.svg");
+            if (examImage) {
                 const page = document.getElementById("studentNamePage");
-                page.insertAdjacentHTML("afterbegin", renderExamImage(selectedExam.image, "exam-image").replace("<img ", '<img id="studentExamImage" '));
+                page.insertAdjacentHTML("afterbegin", renderExamImage(examImage, "exam-image").replace("<img ", '<img id="studentExamImage" '));
             }
         }
         function hideAllPages() {
@@ -765,7 +801,7 @@ async function loadBundledExams() {
             const exam = selectedExam;
             testDiv.innerHTML = exam.questions.map((q, i) => {
                 let html = `<div class="question-box"><p><strong>Câu ${i + 1}:</strong> ${renderLatexText(q.content)}</p>`;
-                html += renderExamImage(q.image);
+                html += renderQuestionVisual(q, i);
                 
                 if (q.type === "Trắc nghiệm") {
                     const opts = q.options || {};

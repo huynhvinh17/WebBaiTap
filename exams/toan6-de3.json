@@ -4,6 +4,7 @@
   "grade": "6",
   "subject": "Toán",
   "durationMinutes": 30,
+  "image": "images/toan6-de1.svg",
   "questions": [
     {"type":"Trắc nghiệm","content":"Tập hợp $B=\\{1;3;5;7\\}$ có bao nhiêu phần tử?","options":{"A":"3","B":"4","C":"5","D":"7"},"answer":"B","explain":"Tập hợp có 4 phần tử."},
     {"type":"Trắc nghiệm","content":"Giá trị của $5^2$ là?","options":{"A":"10","B":"25","C":"20","D":"125"},"answer":"B","explain":"$5^2=5\\times5=25$."},

@@ -4,6 +4,7 @@
   "grade": "6",
   "subject": "Toán",
   "durationMinutes": 30,
+  "image": "images/toan6-de1.svg",
   "questions": [
     {"type":"Trắc nghiệm","content":"Giá trị của $12+8\\times3$ là?","options":{"A":"36","B":"60","C":"32","D":"42"},"answer":"A","explain":"Thực hiện nhân trước: $8\\times3=24$, rồi $12+24=36$."},
     {"type":"Trắc nghiệm","content":"Giá trị của $2^4$ là?","options":{"A":"8","B":"16","C":"32","D":"64"},"answer":"B","explain":"$2^4=2\\times2\\times2\\times2=16$."},

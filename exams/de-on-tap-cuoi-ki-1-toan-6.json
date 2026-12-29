@@ -3,6 +3,7 @@
   "grade": "6",
   "subject": "Toán",
   "durationMinutes": 30,
+  "image": "images/toan6-de1.svg",
   "questions": [
     {
       "type": "Trắc nghiệm",

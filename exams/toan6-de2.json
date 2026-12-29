@@ -4,6 +4,7 @@
   "grade": "6",
   "subject": "Toán",
   "durationMinutes": 30,
+  "image": "images/toan6-de1.svg",
   "questions": [
     {"type":"Trắc nghiệm","content":"Tập hợp $A=\\{2;4;6;8\\}$ có bao nhiêu phần tử?","options":{"A":"3","B":"4","C":"5","D":"8"},"answer":"B","explain":"Tập hợp có 4 phần tử."},
     {"type":"Trắc nghiệm","content":"Giá trị của $3^3$ là?","options":{"A":"9","B":"27","C":"18","D":"81"},"answer":"B","explain":"$3^3=3\\times3\\times3=27$."},
