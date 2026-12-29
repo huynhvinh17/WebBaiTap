@@ -359,9 +359,12 @@ function encodeExamData(data) {
 
 function decodeExamData(encoded) {
     try {
-        // Giải mã trực tiếp, không qua Base64 dễ bị giới hạn độ dài
-        const jsonStr = decodeURIComponent(encoded);
-        return JSON.parse(jsonStr);
+        // URLSearchParams đã giải mã lớp đầu tiên của query string.
+        try {
+            return JSON.parse(decodeURIComponent(encoded));
+        } catch (error) {
+            return JSON.parse(encoded);
+        }
     } catch (e) {
         console.error("Giải mã thất bại:", e);
         return null;
