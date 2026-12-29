@@ -375,23 +375,28 @@
         function closeImportWindow() {
             document.getElementById("importWindow").classList.add("hidden");
         }
-        function importExam() {
-            try {
-                const text = document.getElementById("importJSON").value;
-                const imported = JSON.parse(text);
-                if (!imported.name || !imported.grade || !imported.subject || !Array.isArray(imported.questions)) {
-                    throw new Error("Thiếu thông tin bắt buộc");
-                }
-                exams.push(imported);
-                localStorage.setItem("exams", JSON.stringify(exams));
-                renderExamList();
-                renderStudentExamList();
-                closeImportWindow();
-                alert("✅ IMPORT ĐỀ THÀNH CÔNG!");
-            } catch (err) {
-                alert("❌ Lỗi JSON: " + err.message + "\nKiểm tra lại dấu ngoặc, dấu phẩy nhé!");
-            }
+function importExam() {
+    try {
+        const text = document.getElementById("importJSON").value;
+        const imported = JSON.parse(text);
+        if (!imported.name || !imported.grade || !imported.subject || !Array.isArray(imported.questions)) {
+            throw new Error("Thiếu thông tin bắt buộc");
         }
+        exams.push(imported);
+        localStorage.setItem("exams", JSON.stringify(exams));
+        renderExamList();
+        renderStudentExamList();
+        closeImportWindow();
+        
+        // ✅ TẠO LINK NGAY SAU KHI IMPORT
+        const newLink = getExamLink(imported);
+        alert(`✅ IMPORT ĐỀ THÀNH CÔNG!\n📋 Link gửi cho học sinh:\n${newLink}`);
+        
+    } catch (err) {
+        alert("❌ Lỗi JSON: " + err.message + "\nKiểm tra lại dấu ngoặc, dấu phẩy nhé!");
+    }
+}
+
 
         // === TẠO ĐỀ TỪNG CÂU ===
         function openExamWindow() {
