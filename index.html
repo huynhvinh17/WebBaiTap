@@ -187,7 +187,7 @@
             
             <button class="btn-orange" onclick="openExamWindow()">➕ TẠO ĐỀ TỪNG CÂU</button>
             <button class="btn-blue" onclick="openImportWindow()">📥 IMPORT TOÀN BỘ ĐỀ JSON</button>
-            <button class="btn-blue" onclick="loadBundledExams()">📚 TẢI 3 ĐỀ TOÁN MẪU</button>
+            <button class="btn-blue" onclick="loadBundledExams()">📚 TẢI CÁC ĐỀ TOÁN MẪU</button>
 
             <!-- KHUNG IMPORT JSON -->
             <div id="importWindow" class="card hidden" style="border: 3px solid #1d4ed8; margin-top: 15px;">
@@ -599,7 +599,10 @@ async function loadBundledExams() {
     const files = [
         "exams/toan6-de1.json",
         "exams/toan6-de2.json",
-        "exams/toan6-de3.json"
+        "exams/toan6-de3.json",
+        "exams/toan10-de1.json",
+        "exams/toan10-de2.json",
+        "exams/toan10-de3.json"
     ];
     let loadedCount = 0;
     try {
@@ -618,7 +621,7 @@ async function loadBundledExams() {
         localStorage.setItem("exams", JSON.stringify(exams));
         renderExamList();
         renderStudentExamList();
-        alert(`✅ Đã tải ${loadedCount}/3 đề Toán 6 mẫu.`);
+        alert(`✅ Đã tải ${loadedCount}/${files.length} đề Toán mẫu.`);
     } catch (error) {
         console.error("Tải đề mẫu thất bại:", error);
         alert("❌ Không thể tải đề mẫu: " + error.message);

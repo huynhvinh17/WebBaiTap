@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="280" viewBox="0 0 900 280">
+  <rect width="900" height="280" rx="24" fill="#eef4ff"/>
+  <circle cx="760" cy="85" r="58" fill="#2563eb" opacity=".12"/>
+  <path d="M130 210 L220 110 L310 210 Z" fill="#fef3c7" stroke="#2563eb" stroke-width="8"/>
+  <line x1="220" y1="110" x2="220" y2="210" stroke="#16a34a" stroke-width="6"/>
+  <text x="360" y="125" font-family="Segoe UI,Arial" font-size="38" fill="#1e3a8a" font-weight="700">ĐỀ THI TOÁN 10</text>
+  <text x="360" y="170" font-family="Segoe UI,Arial" font-size="24" fill="#475569">Cuối học kỳ 1 • 20 câu • 30 phút</text>
+  <text x="360" y="205" font-family="Segoe UI,Arial" font-size="22" fill="#2563eb">Đề số 1</text>
+</svg>

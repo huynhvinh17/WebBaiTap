@@ -1,0 +1,26 @@
+{
+  "id":"toan10-de3","name":"Đề Toán 10 cuối kỳ 1 - Đề 3","grade":"10","subject":"Toán","durationMinutes":30,
+  "image":"images/toan10-de3.svg",
+  "questions":[
+    {"type":"Trắc nghiệm","content":"Cho $A={1,2,3}$, $B={3,4,5}$. $A\\cap B$ là?","options":{"A":"{3}","B":"{1,2,3,4,5}","C":"{1,2}","D":"{4,5}"},"answer":"A","explain":"Phần tử chung duy nhất là 3."},
+    {"type":"Trắc nghiệm","content":"Cho $A=(-\\infty;2)$, $B=[-1;5]$. $A\\cap B$ là?","options":{"A":"[-1;2)","B":"(-\\infty;-1)","C":"[2;5]","D":"(-1;2]"},"answer":"A","explain":"Giao là đoạn $[-1;2)$."},
+    {"type":"Trắc nghiệm","content":"Tập xác định của $y=\\sqrt{5-x}$ là?","options":{"A":"$x\\le5$","B":"$x\\ge5$","C":"$x<5$","D":"Mọi $x$"},"answer":"A","explain":"Cần $5-x\\ge0$."},
+    {"type":"Trắc nghiệm","content":"Tập xác định của $y=\\frac{1}{x^2-9}$ là?","options":{"A":"$x\\ne\\pm3$","B":"$x>3$","C":"$x\\ge-3$","D":"Mọi $x$"},"answer":"A","explain":"Mẫu khác 0."},
+    {"type":"Trắc nghiệm","content":"Parabol $y=-x^2+6x-5$ có trục đối xứng là?","options":{"A":"$x=3$","B":"$x=-3$","C":"$x=6$","D":"$y=3$"},"answer":"A","explain":"$x=-b/(2a)=-6/-2=3$."},
+    {"type":"Trắc nghiệm","content":"Giá trị lớn nhất của $y=-x^2+6x-5$ là?","options":{"A":"4","B":"5","C":"9","D":"-5"},"answer":"A","explain":"Tại x=3: $y=-9+18-5=4$."},
+    {"type":"Trắc nghiệm","content":"Nghiệm của $x^2-7x+12=0$ là?","options":{"A":"3 và 4","B":"-3 và -4","C":"2 và 6","D":"1 và 12"},"answer":"A","explain":"$(x-3)(x-4)=0$."},
+    {"type":"Trắc nghiệm","content":"Phương trình $x^2+4x+4=0$ có nghiệm kép?","options":{"A":"$x=-2$","B":"$x=2$","C":"$x=-4$","D":"Vô nghiệm"},"answer":"A","explain":"$(x+2)^2=0$."},
+    {"type":"Trắc nghiệm","content":"Giải $|x-3|=5$.","options":{"A":"8 và -2","B":"8 và 2","C":"5 và -3","D":"-5 và 3"},"answer":"A","explain":"$x-3=5$ hoặc $x-3=-5$."},
+    {"type":"Trắc nghiệm","content":"Giải $|3x+1|<7$.","options":{"A":"$(-8/3;2)$","B":"[-2;2]","C":"(-7;7)","D":"(-2;8/3)"},"answer":"A","explain":"$-7<3x+1<7$, suy ra $-8/3<x<2$."},
+    {"type":"Trắc nghiệm","content":"Cho $\\vec u=(1;5)$, $\\vec v=(4;-2)$. $\\vec u-\\vec v$ là?","options":{"A":"(-3;7)","B":"(5;3)","C":"(-3;3)","D":"(3;-7)"},"answer":"A","explain":"Trừ tọa độ tương ứng."},
+    {"type":"Trắc nghiệm","content":"Độ dài vector $(-6;8)$ là?","options":{"A":"10","B":"14","C":"2","D":"48"},"answer":"A","explain":"$\\sqrt{(-6)^2+8^2}=10$."},
+    {"type":"Trắc nghiệm","content":"Tọa độ trung điểm của A(-2;3), B(6;-1) là?","options":{"A":"(2;1)","B":"(4;2)","C":"(2;2)","D":"(1;1)"},"answer":"A","explain":"Tọa độ trung điểm là $(2;1)$."},
+    {"type":"Trắc nghiệm","content":"Khoảng cách giữa C(1;1) và D(7;9) là?","options":{"A":"10","B":"8","C":"6","D":"14"},"answer":"A","explain":"$\\sqrt{6^2+8^2}=10$."},
+    {"type":"Trắc nghiệm","content":"Tích vô hướng $(3;-2)$ và $(5;4)$ là?","options":{"A":"7","B":"23","C":"-7","D":"15"},"answer":"A","explain":"$3\\cdot5+(-2)\\cdot4=7$."},
+    {"type":"Trắc nghiệm","content":"Giá trị $\\tan45^\\circ$ là?","options":{"A":"1","B":"0","C":"$\\sqrt3$","D":"$1/2$"},"answer":"A","explain":"$\\tan45^\\circ=1$."},
+    {"type":"Trắc nghiệm","content":"Tam giác có cạnh a=4, b=5, $C=90^\\circ$. Diện tích là?","options":{"A":"10","B":"20","C":"9","D":"40"},"answer":"A","explain":"Hai cạnh vuông góc tạo tam giác vuông: $S=1/2\\cdot4\\cdot5=10$."},
+    {"type":"Trắc nghiệm","content":"Mốt của mẫu 1,2,2,2,4,5 là?","options":{"A":"1","B":"2","C":"4","D":"5"},"answer":"B","explain":"Số 2 xuất hiện nhiều nhất."},
+    {"type":"Trắc nghiệm","content":"Số trung bình của 1,3,5,7,9 là?","options":{"A":"5","B":"4","C":"6","D":"25"},"answer":"A","explain":"Tổng bằng 25, chia 5 bằng 5."},
+    {"type":"Trắc nghiệm","content":"Trong tam giác ABC vuông tại A, $\\sin B$ bằng?","options":{"A":"$AC/BC$","B":"$AB/BC$","C":"$AB/AC$","D":"$BC/AC$"},"answer":"A","explain":"Sin góc B bằng cạnh đối AC chia cạnh huyền BC."}
+  ]
+}
