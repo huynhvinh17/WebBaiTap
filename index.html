@@ -226,6 +226,8 @@
                 <option>Anh</option>
                 <option>Lý</option>
             </select>
+            <label>Thời gian làm bài (phút):</label>
+            <input type="number" id="examDuration" min="1" max="180" value="30">
             <label>Loại câu hỏi:</label>
             <select id="qType">
                 <option>Trắc nghiệm</option>
@@ -235,6 +237,11 @@
             <textarea id="qContent" rows="3" placeholder="Ví dụ: Giải phương trình $2x + 3 = 11$"></textarea>
             <label>Đáp án đúng (A/B/C/D - chỉ trắc nghiệm):</label>
             <input type="text" id="qAnswer" placeholder="A">
+            <label>Các phương án (chỉ trắc nghiệm):</label>
+            <input type="text" id="qOptionA" placeholder="Phương án A">
+            <input type="text" id="qOptionB" placeholder="Phương án B">
+            <input type="text" id="qOptionC" placeholder="Phương án C">
+            <input type="text" id="qOptionD" placeholder="Phương án D">
             <label>Giải thích / Cách làm:</label>
             <textarea id="qExplain" rows="2" placeholder="Cách giải chi tiết..."></textarea>
             <button class="btn-green" onclick="addQuestionToExam()">✅ Thêm câu</button>
@@ -268,23 +275,76 @@
                 <div id="testContent"></div>
                 <button class="btn-green" onclick="submitTest()" style="width: 100%; margin-top: 20px;">✅ NỘP BÀI</button>
             </div>
+        </div>
             <div class="card hidden" id="resultArea">
                 <h2>📝 KẾT QUẢ & CÁCH LÀM</h2>
                 <div id="resultContent"></div>
                 <button class="btn-blue" onclick="showStudentPortal()">🔄 LÀM BÀI KHÁC</button>
             </div>
-        </div>
     </div>
     <script>
         // === DỮ LIỆU ===
         const TEACHER_PASSWORD = "HDQV1997";
-        let exams = JSON.parse(localStorage.getItem("exams")) || [];
-        let history = JSON.parse(localStorage.getItem("history")) || [];
-        let tempExam = { name: "", grade: "", subject: "", questions: [] };
+        function loadArray(key) {
+            try {
+                const value = JSON.parse(localStorage.getItem(key));
+                return Array.isArray(value) ? value : [];
+            } catch (error) {
+                console.error(`Không thể đọc dữ liệu ${key}:`, error);
+                return [];
+            }
+        }
+
+        let exams = loadArray("exams");
+        let history = loadArray("history");
+        let tempExam = { name: "", grade: "", subject: "", durationMinutes: 30, questions: [] };
         let selectedExam = null;
         let studentName = "";
         let timeLeft = 1800;
         let timerInterval;
+        let testSubmitted = false;
+
+        function escapeHtml(value) {
+            return String(value ?? "").replace(/[&<>"']/g, char => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#039;"
+            })[char]);
+        }
+
+        function renderLatexText(value) {
+            const text = String(value ?? "");
+            if (!window.katex) return escapeHtml(text);
+
+            return text.split(/(\$[^$]+\$)/g).map(part => {
+                if (/^\$[^$]+\$$/.test(part)) {
+                    try {
+                        return katex.renderToString(part.slice(1, -1), {
+                            throwOnError: false,
+                            displayMode: false
+                        });
+                    } catch (error) {
+                        console.error("Không thể render LaTeX:", error);
+                    }
+                }
+                return escapeHtml(part);
+            }).join("");
+        }
+
+        function isValidExam(exam) {
+            return exam &&
+                typeof exam.name === "string" && exam.name.trim() &&
+                typeof exam.grade !== "undefined" &&
+                typeof exam.subject === "string" &&
+                Array.isArray(exam.questions) &&
+                exam.questions.every(question =>
+                    typeof question.content === "string" &&
+                    ["Trắc nghiệm", "Tự luận"].includes(question.type)
+                );
+        }
+
 // === HÀM MÃ HÓA / GIẢI MÃ AN TOÀN CHO URL ===
 function encodeExamData(data) {
     try {
@@ -315,7 +375,7 @@ const examDataFromUrl = urlParams.get('data');
 if (examDataFromUrl) {
     try {
         selectedExam = decodeExamData(examDataFromUrl);
-        if (!selectedExam || !selectedExam.name || !selectedExam.questions) {
+if (!isValidExam(selectedExam)) {
             throw new Error("Dữ liệu không hợp lệ");
         }
         showStudentNamePageDirect();
@@ -378,19 +438,6 @@ if (examDataFromUrl) {
             document.getElementById("newExamWindow").classList.add("hidden");
         }
 
-// === HÀM MÃ HÓA / GIẢI MÃ HỖ TRỢ TIẾNG VIỆT ===
-function utf8ToB64(str) {
-    return btoa(encodeURIComponent(str).replace(/%([0-9A-F]{2})/g,
-        function toSolidBytes(match, p1) {
-            return String.fromCharCode('0x' + p1);
-        }));
-}
-function b64ToUtf8(str) {
-    return decodeURIComponent(atob(str).split('').map(function(c) {
-        return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
-    }).join(''));
-}
-
 function getExamLink(exam) {
     const baseUrl = window.location.origin + window.location.pathname;
     const encoded = encodeExamData(exam);
@@ -418,9 +465,12 @@ function importExam() {
     try {
         const text = document.getElementById("importJSON").value;
         const imported = JSON.parse(text);
-        if (!imported.name || !imported.grade || !imported.subject || !Array.isArray(imported.questions)) {
-            throw new Error("Thiếu thông tin bắt buộc");
-        }
+        if (!isValidExam(imported)) throw new Error("Thiếu thông tin bắt buộc hoặc loại câu hỏi không hợp lệ");
+        imported.questions = imported.questions.map(question => ({
+            ...question,
+            answer: String(question.answer || "").trim().toUpperCase(),
+            options: question.options && typeof question.options === "object" ? question.options : {}
+        }));
         exams.push(imported);
         localStorage.setItem("exams", JSON.stringify(exams));
         renderExamList();
@@ -439,7 +489,7 @@ function importExam() {
 
         // === TẠO ĐỀ TỪNG CÂU ===
         function openExamWindow() {
-            tempExam = { name: "", grade: "", subject: "", questions: [] };
+            tempExam = { name: "", grade: "", subject: "", durationMinutes: 30, questions: [] };
             document.getElementById("newExamWindow").classList.remove("hidden");
         }
         function closeExamWindow() {
@@ -447,23 +497,46 @@ function importExam() {
         }
         function addQuestionToExam() {
             const type = document.getElementById("qType").value;
-            const content = document.getElementById("qContent").value;
-            const answer = document.getElementById("qAnswer").value;
-            const explain = document.getElementById("qExplain").value;
+            const content = document.getElementById("qContent").value.trim();
+            const answer = document.getElementById("qAnswer").value.trim().toUpperCase();
+            const explain = document.getElementById("qExplain").value.trim();
             
             if (!content) { alert("❌ Nhập nội dung câu hỏi!"); return; }
-            if (type === "Trắc nghiệm" && !answer) { alert("❌ Nhập đáp án đúng!"); return; }
+            if (type === "Trắc nghiệm") {
+                if (!["A", "B", "C", "D"].includes(answer)) {
+                    alert("❌ Đáp án đúng phải là A, B, C hoặc D!");
+                    return;
+                }
+                const options = {
+                    A: document.getElementById("qOptionA").value.trim(),
+                    B: document.getElementById("qOptionB").value.trim(),
+                    C: document.getElementById("qOptionC").value.trim(),
+                    D: document.getElementById("qOptionD").value.trim()
+                };
+                if (Object.values(options).some(option => !option)) {
+                    alert("❌ Nhập đầy đủ cả 4 phương án!");
+                    return;
+                }
+                tempExam.questions.push({ type, content, options, answer, explain });
+            } else {
+                tempExam.questions.push({ type, content, answer: "", explain });
+            }
             
-            tempExam.questions.push({ type, content, answer, explain });
             alert(`✅ Đã thêm! Tổng: ${tempExam.questions.length} câu`);
             document.getElementById("qContent").value = "";
             document.getElementById("qAnswer").value = "";
             document.getElementById("qExplain").value = "";
+            ["A", "B", "C", "D"].forEach(letter =>
+                document.getElementById(`qOption${letter}`).value = ""
+            );
         }
         function saveNewExam() {
-            tempExam.name = document.getElementById("examName").value;
+            tempExam.name = document.getElementById("examName").value.trim();
             tempExam.grade = document.getElementById("examGrade").value;
             tempExam.subject = document.getElementById("examSubject").value;
+            tempExam.durationMinutes = Math.max(1, Math.min(180,
+                Number(document.getElementById("examDuration").value) || 30
+            ));
             
             if (!tempExam.name || tempExam.questions.length === 0) {
                 alert("❌ Nhập tên đề và thêm ít nhất 1 câu!");
@@ -490,9 +563,9 @@ function importExam() {
                 return `
                 <div class="question-box exam-item">
                     <div class="exam-info">
-                        <strong>${ex.name}</strong>
-                        <p>Lớp ${ex.grade} | ${ex.subject} | ${ex.questions.length} câu</p>
-                        <div class="link-box">🔗 ${link}</div>
+                        <strong>${escapeHtml(ex.name)}</strong>
+                        <p>Lớp ${escapeHtml(ex.grade)} | ${escapeHtml(ex.subject)} | ${ex.questions.length} câu</p>
+                        <div class="link-box">🔗 ${escapeHtml(link)}</div>
                     </div>
                     <div class="exam-actions">
                         <button class="btn-blue" onclick="copyExamLink(${i})">📋 COPY LINK</button>
@@ -518,7 +591,7 @@ function importExam() {
                 return;
             }
             div.innerHTML = exams.map((ex, i) => {
-                return `<button class="btn-blue" style="width:100%; text-align:left; margin:5px 0;" onclick="startExamLocal(${i})">📖 ${ex.name} — Lớp ${ex.grade}, ${ex.subject} (${ex.questions.length} câu)</button>`;
+                return `<button class="btn-blue" style="width:100%; text-align:left; margin:5px 0;" onclick="startExamLocal(${i})">📖 ${escapeHtml(ex.name)} — Lớp ${escapeHtml(ex.grade)}, ${escapeHtml(ex.subject)} (${ex.questions.length} câu)</button>`;
             }).join("");
         }
 
@@ -532,6 +605,7 @@ function importExam() {
             studentName = document.getElementById("studentName").value.trim();
             if (!studentName) { alert("❌ Nhập họ tên trước nhé!"); return; }
             
+            testSubmitted = false;
             hideAllPages();
             document.getElementById("testArea").classList.remove("hidden");
             document.getElementById("currentExamName").textContent = selectedExam.name;
@@ -544,28 +618,26 @@ function importExam() {
             const testDiv = document.getElementById("testContent");
             const exam = selectedExam;
             testDiv.innerHTML = exam.questions.map((q, i) => {
-                let content = q.content;
-                
-                let html = `<div class="question-box"><p><strong>Câu ${i + 1}:</strong> ${content}</p>`;
+                let html = `<div class="question-box"><p><strong>Câu ${i + 1}:</strong> ${renderLatexText(q.content)}</p>`;
                 
                 if (q.type === "Trắc nghiệm") {
                     const opts = q.options || {};
                     html += `
                     <div class="answer-row">
                         <input type="radio" name="q${i}" value="A" id="q${i}a">
-                        <label for="q${i}a">A. ${opts.A || ""}</label>
+                        <label for="q${i}a">A. ${renderLatexText(opts.A || "")}</label>
                     </div>
                     <div class="answer-row">
                         <input type="radio" name="q${i}" value="B" id="q${i}b">
-                        <label for="q${i}b">B. ${opts.B || ""}</label>
+                        <label for="q${i}b">B. ${renderLatexText(opts.B || "")}</label>
                     </div>
                     <div class="answer-row">
                         <input type="radio" name="q${i}" value="C" id="q${i}c">
-                        <label for="q${i}c">C. ${opts.C || ""}</label>
+                        <label for="q${i}c">C. ${renderLatexText(opts.C || "")}</label>
                     </div>
                     <div class="answer-row">
                         <input type="radio" name="q${i}" value="D" id="q${i}d">
-                        <label for="q${i}d">D. ${opts.D || ""}</label>
+                        <label for="q${i}d">D. ${renderLatexText(opts.D || "")}</label>
                     </div>`;
                 } else {
                     html += `<textarea rows="3" placeholder="Viết bài làm của em..."></textarea>`;
@@ -577,8 +649,11 @@ function importExam() {
 
         // === BẮT ĐẦU ĐỒNG HỒ ĐẾM NGƯỢC ===
         function startTimer() {
-            timeLeft = 1800;
+            const duration = Number(selectedExam.durationMinutes) || 30;
+            timeLeft = duration * 60;
             clearInterval(timerInterval);
+            document.getElementById("countdown").textContent =
+                `⏱️ Thời gian còn lại: ${duration}:00`;
             timerInterval = setInterval(() => {
                 timeLeft--;
                 const m = Math.floor(timeLeft / 60);
@@ -595,6 +670,8 @@ function importExam() {
 
         // === NỘP BÀI & TÍNH ĐIỂM ===
         function submitTest() {
+            if (testSubmitted) return;
+            testSubmitted = true;
             clearInterval(timerInterval);
             const exam = selectedExam;
             let score = 0;
@@ -604,14 +681,14 @@ function importExam() {
                 if (q.type === "Trắc nghiệm") {
                     const sel = document.querySelector(`input[name="q${i}"]:checked`);
                     const ans = sel ? sel.value : "";
-                    if (ans === q.answer) {
+                    if (ans === String(q.answer || "").trim().toUpperCase()) {
                         score++;
-                        resultHTML += `<div class="answer-explain">✅ Câu ${i + 1}: ĐÚNG<br>Giải thích: ${q.explain}</div>`;
+                        resultHTML += `<div class="answer-explain">✅ Câu ${i + 1}: ĐÚNG<br>Giải thích: ${renderLatexText(q.explain)}</div>`;
                     } else {
-                        resultHTML += `<div class="answer-explain" style="background:#fef2f2; border-left-color:#dc2626;">❌ Câu ${i + 1}: SAI<br>Đáp án đúng: ${q.answer}<br>Giải thích: ${q.explain}</div>`;
+                        resultHTML += `<div class="answer-explain" style="background:#fef2f2; border-left-color:#dc2626;">❌ Câu ${i + 1}: SAI<br>Đáp án đúng: ${escapeHtml(q.answer)}<br>Giải thích: ${renderLatexText(q.explain)}</div>`;
                     }
                 } else {
-                    resultHTML += `<div class="answer-explain" style="background:#f0f9ff; border-left-color:#0ea5e9;">📝 Câu ${i + 1}: Tự luận<br>Nội dung cần đạt: ${q.explain}</div>`;
+                    resultHTML += `<div class="answer-explain" style="background:#f0f9ff; border-left-color:#0ea5e9;">📝 Câu ${i + 1}: Tự luận<br>Nội dung cần đạt: ${renderLatexText(q.explain)}</div>`;
                 }
             });
             
@@ -645,16 +722,13 @@ function importExam() {
 
         div.innerHTML = history.map(h => `
             <div class="question-box">
-                <strong>👧 Học sinh: ${h.student}</strong>
-                <p>📖 Đề: ${h.exam}</p>
-                <p>📅 Ngày: ${h.date}</p>
+                <strong>👧 Học sinh: ${escapeHtml(h.student)}</strong>
+                <p>📖 Đề: ${escapeHtml(h.exam)}</p>
+                <p>📅 Ngày: ${escapeHtml(h.date)}</p>
                 <p style="font-size:18px; font-weight:bold; color:#16a34a;">✅ Điểm: ${h.score}/${h.total}</p>
             </div>
         `).join("");
         }
     </script>
-</body>
-</html>
-
 </body>
 </html>
