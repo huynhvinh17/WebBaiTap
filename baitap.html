@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📚 Hệ thống bài tập & kiểm tra</title>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+        }
+        body {
+            background-color: #f0f4f8;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+        header {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            color: white;
+            padding: 24px;
+            border-radius: 16px;
+            text-align: center;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+        }
+        .card {
+            background: white;
+            border-radius: 14px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+        }
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin: 5px;
+        }
+        .btn-blue { background-color: #2563eb; color: white; }
+        .btn-blue:hover { background-color: #1d4ed8; }
+        .btn-green { background-color: #16a34a; color: white; }
+        .btn-green:hover { background-color: #15803d; }
+        .btn-red { background-color: #dc2626; color: white; }
+        .btn-orange { background-color: #f59e0b; color: white; }
+        .btn-gray { background-color: #6b7280; color: white; }
+        .question-box {
+            border-left: 5px solid #2563eb;
+            padding: 16px;
+            background: #f8fafc;
+            border-radius: 8px;
+            margin: 16px 0;
+        }
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0 16px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+        .timer {
+            font-size: 24px;
+            font-weight: bold;
+            color: #dc2626;
+            text-align: center;
+            padding: 16px;
+            background: #fef2f2;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        .answer-explain {
+            background: #dcfce7;
+            border-left: 5px solid #16a34a;
+            padding: 12px;
+            border-radius: 8px;
+            margin: 10px 0;
+        }
+        .link-box {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            padding: 8px;
+            border-radius: 6px;
+            font-family: monospace;
+            font-size: 13px;
+            color: #1e40af;
+            margin-top: 8px;
+            word-break: break-all;
+        }
+        .exam-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .exam-info { flex: 1; min-width: 250px; }
+        .exam-actions { display: flex; flex-direction: column; gap: 5px; }
+        .hidden { display: none !important; }
+        .center-screen {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        .modal-box {
+            background: white;
+            padding: 30px;
+            border-radius: 14px;
+            max-width: 400px;
+            width: 90%;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        .modal-box h3 { margin-bottom: 20px; text-align: center; }
+        .radio-option {
+            padding: 8px 0;
+            font-size: 16px;
+        }
+        /* Thêm vào cuối phần <style> */
+        .answer-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 0;
+        }
+        .answer-row input[type="radio"] {
+            margin: 0;
+            width: auto;
+        }
+
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📚 HỆ THỐNG BÀI TẬP & KIỂM TRA</h1>
+            <p>Trang quản lý đề & Trang làm bài học sinh</p>
+            <div style="margin-top: 16px;">
+                <button class="btn-blue" onclick="showTeacherLogin()">👨‍🏫 GIÁO VIÊN</button>
+                <button class="btn-blue" onclick="showStudentPortal()">👧 HỌC SINH</button>
+            </div>
+        </header>
+
+        <!-- ========== MÀN HÌNH MẬT KHẨU GIÁO VIÊN ========== -->
+        <div id="teacherLoginModal" class="center-screen hidden">
+            <div class="modal-box">
+                <h3>🔐 Đăng nhập Giáo viên</h3>
+                <label>Nhập mật khẩu:</label>
+                <input type="password" id="teacherPassword" placeholder="Mật khẩu mặc định: 123456">
+                <button class="btn-green" onclick="checkPassword()">✅ XÁC NHẬN</button>
+                <button class="btn-gray" onclick="closeTeacherLogin()">❌ QUAY LẠI</button>
+                <p style="margin-top: 10px; font-size: 12px; color: #666;">Mật khẩu mặc định: 123456</p>
+            </div>
+        </div>
+
+        <!-- ========== TRANG GIÁO VIÊN ========== -->
+        <div id="teacherPage" class="card hidden">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2>👨‍🏫 QUẢN LÝ ĐỀ KIỂM TRA</h2>
+                <button class="btn-gray" onclick="logoutTeacher()">🚪 Đăng xuất</button>
+            </div>
+            
+            <button class="btn-orange" onclick="openExamWindow()">➕ TẠO ĐỀ TỪNG CÂU</button>
+            <button class="btn-blue" onclick="openImportWindow()">📥 IMPORT TOÀN BỘ ĐỀ JSON</button>
+
+            <!-- KHUNG IMPORT JSON -->
+            <div id="importWindow" class="card hidden" style="border: 3px solid #1d4ed8; margin-top: 15px;">
+                <h3>📥 IMPORT TOÀN BỘ ĐỀ BẰNG JSON</h3>
+                <label>Dán toàn bộ nội dung đề JSON vào đây:</label>
+                <textarea id="importJSON" rows="12" placeholder={`{
+  "name": "Đề kiểm tra Toán 6 Cuối Kỳ 1",
+  "grade": "6",
+  "subject": "Toán",
+  "questions": [
+    {
+      "type": "Trắc nghiệm",
+      "content": "Câu hỏi...",
+      "answer": "A",
+      "explain": "Giải thích..."
+    }
+  ]
+}`}></textarea>
+                <button class="btn-green" onclick="importExam()">✅ IMPORT ĐỀ</button>
+                <button class="btn-red" onclick="closeImportWindow()">❌ ĐÓNG</button>
+            </div>
+
+            <div class="card" style="margin-top: 20px;">
+                <h3>📋 DANH SÁCH CÁC ĐỀ</h3>
+                <div id="examList"></div>
+            </div>
+
+            <div class="card">
+                <h3>📊 LỊCH SỬ BÀI LÀM HỌC SINH</h3>
+                <div id="historyList"></div>
+            </div>
+        </div>
+
+        <!-- Cửa sổ tạo đề từng câu -->
+        <div id="newExamWindow" class="card hidden" style="border: 3px solid #f59e0b; margin-top: 15px;">
+            <h3>➕ TẠO ĐỀ KIỂM TRA MỚI</h3>
+            <label>Tên đề:</label>
+            <input type="text" id="examName" placeholder="Ví dụ: Đề kiểm tra Toán Chương 1 Lớp 6">
+            <label>Lớp:</label>
+            <select id="examGrade">
+                <option>6</option>
+                <option>10</option>
+            </select>
+            <label>Môn:</label>
+            <select id="examSubject">
+                <option>Toán</option>
+                <option>Văn</option>
+                <option>Anh</option>
+                <option>Lý</option>
+            </select>
+            <label>Loại câu hỏi:</label>
+            <select id="qType">
+                <option>Trắc nghiệm</option>
+                <option>Tự luận</option>
+            </select>
+            <label>Nội dung câu hỏi (Hỗ trợ LaTeX $...$):</label>
+            <textarea id="qContent" rows="3" placeholder="Ví dụ: Giải phương trình $2x + 3 = 11$"></textarea>
+            <label>Đáp án đúng (A/B/C/D - chỉ trắc nghiệm):</label>
+            <input type="text" id="qAnswer" placeholder="A">
+            <label>Giải thích / Cách làm:</label>
+            <textarea id="qExplain" rows="2" placeholder="Cách giải chi tiết..."></textarea>
+            <button class="btn-green" onclick="addQuestionToExam()">✅ Thêm câu</button>
+            <br><br>
+            <button class="btn-blue" onclick="saveNewExam()">💾 LƯU ĐỀ</button>
+            <button class="btn-red" onclick="closeExamWindow()">❌ ĐÓNG</button>
+        </div>
+
+        <!-- ========== TRANG CHỌN ĐỀ HỌC SINH ========== -->
+        <div id="studentPortal" class="card hidden">
+            <h2>👧 CHỌN ĐỀ KIỂM TRA</h2>
+            <p>Chọn một đề bên dưới hoặc mở link được gửi để bắt đầu làm bài</p>
+            <div id="studentExamList"></div>
+        </div>
+
+        <!-- ========== TRANG NHẬP TÊN HỌC SINH ========== -->
+        <div id="studentNamePage" class="card hidden">
+            <h2>👧 THÔNG TIN HỌC SINH</h2>
+            <h3 id="examTitleDisplay" style="color: #2563eb; margin-bottom: 15px;"></h3>
+            <label>Họ và tên của em:</label>
+            <input type="text" id="studentName" placeholder="Nhập đầy đủ họ tên...">
+            <button class="btn-green" onclick="startExamFromLink()">✅ BẮT ĐẦU LÀM BÀI</button>
+            <button class="btn-gray" onclick="showStudentPortal()">← Quay lại</button>
+        </div>
+
+        <!-- ========== KHUNG LÀM BÀI ========== -->
+        <div id="testArea" class="hidden">
+            <div class="timer" id="countdown">⏱️ Thời gian còn lại: 30:00</div>
+            <div class="card">
+                <h3 id="currentExamName"></h3>
+                <div id="testContent"></div>
+                <button class="btn-green" onclick="submitTest()" style="width: 100%; margin-top: 20px;">✅ NỘP BÀI</button>
+            </div>
+            <div class="card hidden" id="resultArea">
+                <h2>📝 KẾT QUẢ & CÁCH LÀM</h2>
+                <div id="resultContent"></div>
+                <button class="btn-blue" onclick="showStudentPortal()">🔄 LÀM BÀI KHÁC</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // === DỮ LIỆU ===
+        const TEACHER_PASSWORD = "HDQV1997"; // Bạn có thể đổi mật khẩu ở đây
+        let exams = JSON.parse(localStorage.getItem("exams")) || [];
+        let history = JSON.parse(localStorage.getItem("history")) || [];
+        let tempExam = { name: "", grade: "", subject: "", questions: [] };
+        let selectedExamIndex = -1;
+        let studentName = "";
+        let timeLeft = 1800;
+        let timerInterval;
+
+        // === KIỂM TRA LINK ĐỀ KHI MỞ TRANG ===
+        const urlParams = new URLSearchParams(window.location.search);
+        const examIdFromUrl = urlParams.get('exam');
+        if (examIdFromUrl) {
+            showStudentNamePage(examIdFromUrl);
+        } else {
+            renderExamList();
+            renderStudentExamList();
+            renderHistory();
+        }
+
+        // === CHUYỂN TRANG ===
+        function showTeacherLogin() {
+            document.getElementById("teacherLoginModal").classList.remove("hidden");
+        }
+        function closeTeacherLogin() {
+            document.getElementById("teacherLoginModal").classList.add("hidden");
+        }
+        function checkPassword() {
+            const input = document.getElementById("teacherPassword").value;
+            if (input === TEACHER_PASSWORD) {
+                closeTeacherLogin();
+                showTeacherPage();
+            } else {
+                alert("❌ Mật khẩu sai! Thử lại nhé");
+                document.getElementById("teacherPassword").value = "";
+            }
+        }
+        function showTeacherPage() {
+            hideAllPages();
+            document.getElementById("teacherPage").classList.remove("hidden");
+            renderExamList();
+            renderHistory();
+        }
+        function logoutTeacher() {
+            hideAllPages();
+            window.history.pushState({}, '', window.location.pathname); // Xóa tham số trên URL
+        }
+        function showStudentPortal() {
+            hideAllPages();
+            window.history.pushState({}, '', window.location.pathname);
+            document.getElementById("studentPortal").classList.remove("hidden");
+            renderStudentExamList();
+        }
+        function showStudentNamePage(examId) {
+            hideAllPages();
+            selectedExamIndex = parseInt(examId);
+            const exam = exams[selectedExamIndex];
+            if (!exam) {
+                alert("❌ Đề không tồn tại!");
+                showStudentPortal();
+                return;
+            }
+            document.getElementById("examTitleDisplay").textContent = exam.name;
+            document.getElementById("studentNamePage").classList.remove("hidden");
+        }
+        function hideAllPages() {
+            document.getElementById("teacherPage").classList.add("hidden");
+            document.getElementById("studentPortal").classList.add("hidden");
+            document.getElementById("studentNamePage").classList.add("hidden");
+            document.getElementById("testArea").classList.add("hidden");
+            document.getElementById("resultArea").classList.add("hidden");
+            document.getElementById("importWindow").classList.add("hidden");
+            document.getElementById("newExamWindow").classList.add("hidden");
+        }
+
+        // === TẠO LINK CHIA SẺ ===
+        function getExamLink(index) {
+            const baseUrl = window.location.origin + window.location.pathname;
+            return baseUrl + "?exam=" + index;
+        }
+        function copyExamLink(index) {
+            const link = getExamLink(index);
+            navigator.clipboard.writeText(link).then(() => {
+                alert("✅ Đã copy link! Gửi cho học sinh là làm bài được ngay:\n" + link);
+            }).catch(() => {
+                prompt("Sao chép link dưới đây:", link);
+            });
+        }
+
+        // === IMPORT JSON ===
+        function openImportWindow() {
+            document.getElementById("importWindow").classList.remove("hidden");
+        }
+        function closeImportWindow() {
+            document.getElementById("importWindow").classList.add("hidden");
+        }
+        function importExam() {
+            try {
+                const text = document.getElementById("importJSON").value;
+                const imported = JSON.parse(text);
+                if (!imported.name || !imported.grade || !imported.subject || !Array.isArray(imported.questions)) {
+                    throw new
+new Error("Thiếu thông tin bắt buộc");
+                }
+                exams.push(imported);
+                localStorage.setItem("exams", JSON.stringify(exams));
+                renderExamList();
+                renderStudentExamList();
+                closeImportWindow();
+                alert("✅ IMPORT ĐỀ THÀNH CÔNG!");
+            } catch (err) {
+                alert("❌ Lỗi JSON: " + err.message + "\nKiểm tra lại dấu ngoặc, dấu phẩy nhé!");
+            }
+        }
+
+        // === TẠO ĐỀ TỪNG CÂU ===
+        function openExamWindow() {
+            tempExam = { name: "", grade: "", subject: "", questions: [] };
+            document.getElementById("newExamWindow").classList.remove("hidden");
+        }
+        function closeExamWindow() {
+            document.getElementById("newExamWindow").classList.add("hidden");
+        }
+        function addQuestionToExam() {
+            const type = document.getElementById("qType").value;
+            const content = document.getElementById("qContent").value;
+            const answer = document.getElementById("qAnswer").value;
+            const explain = document.getElementById("qExplain").value;
+            
+            if (!content) { alert("❌ Nhập nội dung câu hỏi!"); return; }
+            if (type === "Trắc nghiệm" && !answer) { alert("❌ Nhập đáp án đúng!"); return; }
+            
+            tempExam.questions.push({ type, content, answer, explain });
+            alert(`✅ Đã thêm! Tổng: ${tempExam.questions.length} câu`);
+            document.getElementById("qContent").value = "";
+            document.getElementById("qAnswer").value = "";
+            document.getElementById("qExplain").value = "";
+        }
+        function saveNewExam() {
+            tempExam.name = document.getElementById("examName").value;
+            tempExam.grade = document.getElementById("examGrade").value;
+            tempExam.subject = document.getElementById("examSubject").value;
+            
+            if (!tempExam.name || tempExam.questions.length === 0) {
+                alert("❌ Nhập tên đề và thêm ít nhất 1 câu!");
+                return;
+            }
+            
+            exams.push(tempExam);
+            localStorage.setItem("exams", JSON.stringify(exams));
+            renderExamList();
+            renderStudentExamList();
+            closeExamWindow();
+            alert("✅ LƯU ĐỀ THÀNH CÔNG!");
+        }
+
+        // === HIỂN THỊ DANH SÁCH ĐỀ — TRANG GIÁO VIÊN ===
+        function renderExamList() {
+            const div = document.getElementById("examList");
+            if (exams.length === 0) {
+                div.innerHTML = "<p style='color:#666;'>Chưa có đề nào. Tạo đề mới hoặc Import JSON nhé!</p>";
+                return;
+            }
+            div.innerHTML = exams.map((ex, i) => {
+                const link = getExamLink(i);
+                return `
+                <div class="question-box exam-item">
+                    <div class="exam-info">
+                        <strong>${ex.name}</strong>
+                        <p>Lớp ${ex.grade} | ${ex.subject} | ${ex.questions.length} câu</p>
+                        <div class="link-box">🔗 ${link}</div>
+                    </div>
+                    <div class="exam-actions">
+                        <button class="btn-blue" onclick="copyExamLink(${i})">📋 COPY LINK</button>
+                        <button class="btn-red" onclick="deleteExam(${i})">🗑️ XÓA</button>
+                    </div>
+                </div>`;
+            }).join("");
+        }
+
+        function deleteExam(index) {
+            if (!confirm("❌ Xóa đề này? Không thể hoàn tác!")) return;
+            exams.splice(index, 1);
+            localStorage.setItem("exams", JSON.stringify(exams));
+            renderExamList();
+            renderStudentExamList();
+        }
+
+        // === HIỂN THỊ DANH SÁCH ĐỀ — TRANG HỌC SINH ===
+        function renderStudentExamList() {
+            const div = document.getElementById("studentExamList");
+            if (exams.length === 0) {
+                div.innerHTML = "<p style='color:#666;'>Chưa có đề nào. Mời giáo viên tạo đề trước nhé!</p>";
+                return;
+            }
+            div.innerHTML = exams.map((ex, i) => {
+                return `<button class="btn-blue" style="width:100%; text-align:left; margin:5px 0;" onclick="showStudentNamePageDirect(${i})">📖 ${ex.name} — Lớp ${ex.grade}, ${ex.subject} (${ex.questions.length} câu)</button>`;
+            }).join("");
+        }
+
+        function showStudentNamePageDirect(index) {
+            hideAllPages();
+            selectedExamIndex = index;
+            document.getElementById("examTitleDisplay").textContent = exams[index].name;
+            document.getElementById("studentNamePage").classList.remove("hidden");
+        }
+
+        // === BẮT ĐẦU LÀM BÀI ===
+        function startExamFromLink() {
+            studentName = document.getElementById("studentName").value.trim();
+            if (!studentName) { alert("❌ Nhập họ tên trước nhé!"); return; }
+            
+            hideAllPages();
+            document.getElementById("testArea").classList.remove("hidden");
+            document.getElementById("currentExamName").textContent = exams[selectedExamIndex].name;
+            startTimer();
+            renderTestContent();
+        }
+
+        // === HIỂN THỊ NỘI DUNG BÀI KIỂM TRA ===
+function renderTestContent() {
+    const testDiv = document.getElementById("testContent");
+    const exam = exams[selectedExamIndex];
+    testDiv.innerHTML = exam.questions.map((q, i) => {
+        let content = q.content;
+        
+        let html = `<div class="question-box"><p><strong>Câu ${i + 1}:</strong> ${content}</p>`;
+        
+        if (q.type === "Trắc nghiệm") {
+            const opts = q.options || {};
+            html += `
+            <div class="answer-row">
+                <input type="radio" name="q${i}" value="A" id="q${i}a">
+                <label for="q${i}a">A. ${opts.A || ""}</label>
+            </div>
+            <div class="answer-row">
+                <input type="radio" name="q${i}" value="B" id="q${i}b">
+                <label for="q${i}b">B. ${opts.B || ""}</label>
+            </div>
+            <div class="answer-row">
+                <input type="radio" name="q${i}" value="C" id="q${i}c">
+                <label for="q${i}c">C. ${opts.C || ""}</label>
+            </div>
+            <div class="answer-row">
+                <input type="radio" name="q${i}" value="D" id="q${i}d">
+                <label for="q${i}d">D. ${opts.D || ""}</label>
+            </div>`;
+        } else {
+            html += `<textarea rows="3" placeholder="Viết bài làm của em..."></textarea>`;
+        }
+        html += `</div>`;
+        return html;
+    }).join("");
+}
+
+
+        // === BẮT ĐẦU ĐỒNG HỒ ĐẾM NGƯỢC ===
+        function startTimer() {
+            timeLeft = 1800;
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                const m = Math.floor(timeLeft / 60);
+                const s = timeLeft % 60;
+                document.getElementById("countdown").innerHTML = 
+                    `⏱️ Thời gian còn lại: ${m}:${s < 10 ? '0' : ''}${s}`;
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    alert("⏰ Hết giờ! Bài đã tự nộp!");
+                    submitTest();
+                }
+            }, 1000);
+        }
+
+        // === NỘP BÀI & TÍNH ĐIỂM ===
+        function submitTest() {
+            clearInterval(timerInterval);
+            const exam = exams[selectedExamIndex];
+            let score = 0;
+            let resultHTML = "";
+            
+            exam.questions.forEach((q, i) => {
+                if (q.type === "Trắc nghiệm") {
+                    const sel = document.querySelector(`input[name="q${i}"]:checked`);
+                    const ans = sel ? sel.value : "";
+                    if (ans === q.answer) {
+                        score++;
+                        resultHTML += `<div class="answer-explain">✅ Câu ${i + 1}: ĐÚNG<br>Giải thích: ${q.explain}</div>`;
+                    } else {
+                        resultHTML += `<div class="answer-explain" style="background:#fef2f2; border-left-color:#dc2626;">❌ Câu ${i + 1}: SAI<br>Đáp án đúng: ${q.answer}<br>Giải thích: ${q.explain}</div>`;
+                    }
+                } else {
+                    resultHTML += `<div class="answer-explain" style="background:#f0f9ff; border-left-color:#0ea5e9;">📝 Câu ${i + 1}: Tự luận<br>Nội dung cần đạt: ${q.explain}</div>`;
+                }
+            });
+            
+            // Lưu lịch sử
+            history.push({
+                student: studentName,
+                exam: exam.name,
+                date: new Date().toLocaleString(),
+                score: score,
+                total: exam.questions.length
+            });
+            localStorage.setItem("history", JSON.stringify(history));
+            renderHistory();
+            
+            // Hiển thị kết quả
+            document.getElementById("testArea").classList.add("hidden");
+            document.getElementById("resultArea").classList.remove("hidden");
+            document.getElementById("resultContent").innerHTML = `
+                <h3>🎯 Điểm của em: <span style="color:#2563eb; font-size:28px;">${score}/${exam.questions.length}</span></h3>
+                ${resultHTML}
+            `;
+        }
+
+        // === LỊCH SỬ BÀI LÀM ===
+        function renderHistory() {
+            const div = document.getElementById("historyList");
+            if (history.length === 0) {
+                div.innerHTML = "<p style='color:#666;'>Chưa có lịch sử bài làm nào.</p>";
+                return;
+            }
+            div.innerHTML = history.map(h => `
+                <div class="question-box">
+                    <strong>👧 Học sinh: ${h.student}</strong>
+                    <p>📖 Đề: ${h.exam}</p>
+                    <p>📅 Ngày: ${h.date}</p>
+                    <p style="font-size:18px; font-weight:bold; color:#16a34a;">✅ Điểm: ${h.score}/${h.total}</p>
+                </div>
+            `).join("");
+        }
+    </script>
+</body>
+</html>
