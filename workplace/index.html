@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Workplace Requests</title>
+  <style>
+    :root{
+      --ink:#16243a;--muted:#738095;--line:#e8edf4;--panel:#fff;
+      --violet:#5b5bd6;--violet-soft:#efefff;--blue:#3b82f6;
+      --green:#16a34a;--orange:#f59e0b;--red:#ef4444;--bg:#f5f7fb
+    }
+    *{box-sizing:border-box}body{margin:0;font-family:Inter,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink)}
+    .app{min-height:100vh;display:grid;grid-template-columns:232px 1fr}
+    .sidebar{background:#172033;color:#fff;padding:22px 16px;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+    .brand{display:flex;align-items:center;gap11px;padding:4px 8px 25px;border-bottom:1px solid #ffffff12}.brand-icon{width:38px;height:38px;border-radius12px;background:linear-gradient(135deg,#7c3aed,#22d3ee);display:grid;place-items:center;font-weight900}.brand-name{font-size15px;font-weight800}.brand-sub{font-size11px;color:#aab4c7;margin-top2px}
+    .nav{display:grid;gap6px;margin-top22px}.nav button{height44px;border:0;border-radius10px;background:transparent;color:#bdc6d8;padding0 12px;display:flex;align-items:center;gap11px;font:inherit;font-weight650;text-align:left;cursor:pointer}.nav button.active{background:#ffffff12;color:#fff}.nav button:hover{background:#ffffff0d}.nav-icon{width28px;height28px;border-radius8px;display:grid;place-items:center;background:#ffffff10;font-size15px}
+    .sidebar-footer{margin-top:auto;border-top:1px solid #ffffff12;padding:16px 8px 4px}.profile-mini{display:flex;align-items:center;gap10px}.mini-avatar{width36px;height36px;border-radius50%;background:#7c3aed;display:grid;place-items:center;font-weight800}.mini-name{font-size13px;font-weight700}.mini-role{font-size11px;color:#9fa9bb;margin-top2px}
+    .main{min-width:0}.topbar{height72px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;padding0 28px;position:sticky;top0;z10}.topbar h1{font-size18px;margin0}.topbar-actions{margin-left:auto;display:flex;align-items:center;gap10px}.search{width220px;height40px;border:1px solid var(--line);border-radius10px;background:#f8fafc;padding0 12px;color:var(--muted)}.icon-btn{width40px;height40px;border:1px solid var(--line);border-radius10px;background:#fff;display:grid;place-items:center;cursor:pointer}
+    .content{max-width:1180px;margin0 auto;padding28px}.welcome{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom20px}.welcome h2{font-size26px;margin0 0 5px}.welcome p{margin0;color:var(--muted)}.new-btn{border:0;border-radius10px;background:var(--violet);color:#fff;height44px;padding0 18px;font-weight750;box-shadow0 8px 18px #5b5bd62b;cursor:pointer}
+    .metrics{display:grid;grid-template-columns:repeat(4,1fr);gap12px;margin-bottom16px}.metric{background:#fff;border:1px solid var(--line);border-radius14px;padding16px}.metric-top{display:flex;justify-content:space-between;align-items:center}.metric-label{font-size12px;color:var(--muted);font-weight700}.metric-icon{width34px;height34px;border-radius10px;display:grid;place-items:center;background:#f1f5ff}.metric-value{font-size24px;font-weight850;margin-top10px}.metric-note{font-size11px;color:var(--muted);margin-top3px}
+    .workspace{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(260px,.65fr);gap16px}.panel{background:#fff;border:1px solid var(--line);border-radius16px;box-shadow0 12px 34px #5265790a}.panel-head{height64px;padding0 18px;border-bottom:1px solid var(--line);display:flex;align-items:center}.panel-head h3{font-size15px;margin0}.panel-head small{color:var(--muted);margin-left8px}
+    .form{padding18px}.action-grid{display:grid;grid-template-columns:repeat(3,1fr);gap8px;margin-bottom14px}.action{border:1px solid var(--line);border-radius12px;background:#fff;padding12px 10px;cursor:pointer;text-align:center;min-height86px}.action:hover{border-color:#b7b7f8;transform:translateY(-1px)}.action.selected{border:2px solid var(--violet);background:var(--violet-soft)}.action-icon{width32px;height32px;border-radius9px;margin0 auto 7px;display:grid;place-items:center;background:#f1f5ff;color:var(--violet)}.action.selected .action-icon{background:var(--violet);color:#fff}.action b{display:block;font-size13px}.action small{display:block;color:var(--muted);font-size10px;margin-top3px}
+    .action[data-action="WFH"]{border-left:4px solid #2563eb}.action[data-action="WFH"] .action-icon{background:#dbeafe;color:#2563eb}.action[data-action="WFH"].selected{border-color:#2563eb;background:#eff6ff}.action[data-action="WFH"].selected .action-icon{background:#2563eb;color:#fff}
+    .action[data-action="AL"]{border-left:4px solid #16a34a}.action[data-action="AL"] .action-icon{background:#dcfce7;color:#16a34a}.action[data-action="AL"].selected{border-color:#16a34a;background:#f0fdf4}.action[data-action="AL"].selected .action-icon{background:#16a34a;color:#fff}
+    .action[data-action="Flexible"]{border-left:4px solid #f59e0b}.action[data-action="Flexible"] .action-icon{background:#fef3c7;color:#d97706}.action[data-action="Flexible"].selected{border-color:#f59e0b;background:#fffbeb}.action[data-action="Flexible"].selected .action-icon{background:#f59e0b;color:#fff}
+    body[data-action="WFH"] .panel-head{border-top:4px solid #2563eb}body[data-action="AL"] .panel-head{border-top:4px solid #16a34a}body[data-action="Flexible"] .panel-head{border-top:4px solid #f59e0b}
+    body[data-action="WFH"] .submit{background:#2563eb}body[data-action="AL"] .submit{background:#16a34a}body[data-action="Flexible"] .submit{background:#d97706}
+    .topbar{position:relative}.topbar::after{content:"";position:absolute;left:0;bottom:-1px;width:34%;height:3px;transition:.25s ease}
+    body[data-action="WFH"] .topbar::after{background:#2563eb}body[data-action="AL"] .topbar::after{background:#16a34a}body[data-action="Flexible"] .topbar::after{background:#f59e0b}
+    body[data-action="WFH"] .new-btn{background:#2563eb}body[data-action="AL"] .new-btn{background:#16a34a}body[data-action="Flexible"] .new-btn{background:#d97706}
+    .page-footer{margin:16px 0 0;padding:12px 16px;border:1px solid var(--line);border-radius12px;display:flex;justify-content:space-between;align-items:center;background:#fff;font-size11px;color:var(--muted)}
+    .footer-status{display:flex;align-items:center;gap8px;font-weight800}.footer-dot{width9px;height9px;border-radius50%}.footer-status.wfh .footer-dot{background:#2563eb}.footer-status.al .footer-dot{background:#16a34a}.footer-status.flexible .footer-dot{background:#f59e0b}
+    .topbar{transition:.25s ease}.topbar::after{content:"";position:absolute;left:232px;right:0;bottom:0;height:3px}
+    body[data-action="WFH"] .topbar::after{background:linear-gradient(90deg,#2563eb 0 35%,#60a5fa 35% 100%)}body[data-action="AL"] .topbar::after{background:linear-gradient(90deg,#16a34a 0 35%,#4ade80 35% 100%)}body[data-action="Flexible"] .topbar::after{background:linear-gradient(90deg,#f59e0b 0 35%,#fbbf24 35% 100%)}
+    body[data-action="WFH"] .new-btn{background:#2563eb}body[data-action="AL"] .new-btn{background:#16a34a}body[data-action="Flexible"] .new-btn{background:#d97706}
+    .page-footer{max-width:1180px;margin:0 auto 18px;padding:12px 20px;border-radius12px;display:flex;justify-content:space-between;align-items:center;background:#fff;border:1px solid var(--line);font-size11px;color:var(--muted)}
+    body[data-action="WFH"] .page-footer{border-left:4px solid #2563eb}body[data-action="AL"] .page-footer{border-left:4px solid #16a34a}body[data-action="Flexible"] .page-footer{border-left:4px solid #f59e0b}
+    .footer-status{display:flex;align-items:center;gap8px;font-weight750}.footer-dot{width8px;height8px;border-radius50%}.footer-status.wfh .footer-dot{background:#2563eb}.footer-status.al .footer-dot{background:#16a34a}.footer-status.flexible .footer-dot{background:#f59e0b}
+    .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap12px}.field{display:grid;gap6px}.field.full{grid-column:1/-1}.field label{font-size12px;font-weight750}.field input,.field select,.field textarea{width100%;height42px;border:1px solid var(--line);border-radius9px;background:#fbfcfe;padding0 11px;font:inherit;color:var(--ink)}.field textarea{height80px;padding10px 11px;resize:none}.field input:focus,.field select:focus,.field textarea:focus{outline0;border-color:#9c9cf0;box-shadow0 0 0 3px #5b5bd614}
+    .field{padding:10px 10px 11px;border:1px solid var(--line);border-radius11px;background:#fbfdff;box-shadow:0 2px 8px #52657908}.field.full{padding:12px}.field label{display:flex;align-items:center;gap7px}.field label::before{content:"";width8px;height8px;border-radius50%;background:#94a3b8}.field input,.field select,.field textarea{background:#fff;box-shadow:inset 0 1px 2px #52657908}
+    body[data-action="WFH"] .field{border-left:3px solid #2563eb}body[data-action="WFH"] .field label::before{background:#2563eb}body[data-action="WFH"] .field input:focus,body[data-action="WFH"] .field select:focus,body[data-action="WFH"] .field textarea:focus{border-color:#2563eb;box-shadow:0 0 0 3px #2563eb1c}
+    body[data-action="AL"] .field{border-left:3px solid #16a34a}body[data-action="AL"] .field label::before{background:#16a34a}body[data-action="AL"] .field input:focus,body[data-action="AL"] .field select:focus,body[data-action="AL"] .field textarea:focus{border-color:#16a34a;box-shadow:0 0 0 3px #16a34a1c}
+    body[data-action="Flexible"] .field{border-left:3px solid #f59e0b}body[data-action="Flexible"] .field label::before{background:#f59e0b}body[data-action="Flexible"] .field input:focus,body[data-action="Flexible"] .field select:focus,body[data-action="Flexible"] .field textarea:focus{border-color:#f59e0b;box-shadow:0 0 0 3px #f59e0b1c}
+    .wfh-range,.leave-range,.flex-range{display:none}.wfh-range.visible,.leave-range.visible,.flex-range.visible{display:grid}
+    .submit-row{display:flex;justify-content:flex-end;gap8px;margin-top16px}.submit-row button{height42px;border-radius9px;padding0 16px;font-weight750;cursor:pointer}.draft{border:1px solid var(--line);background:#fff}.submit{border:0;background:var(--violet);color:#fff}
+    .activity{padding8px 16px 16px}.activity-item{display:grid;grid-template-columns:40px 1fr auto;gap10px;align-items:center;padding12px 2px;border-bottom:1px solid #f1f4f8}.activity-item:last-child{border0}.activity-icon{width40px;height40px;border-radius10px;background:#f1f5ff;display:grid;place-items:center}.activity-name{font-size12px;font-weight750}.activity-meta{font-size11px;color:var(--muted);margin-top3px}.status{font-size10px;font-weight800;border-radius999px;padding5px 8px}.status.pending{background:#fff7ed;color:#b45309}.status.approved{background:#ecfdf5;color:#15803d}.status.rejected{background:#fef2f2;color:#dc2626}
+    @media(max-width:900px){.app{grid-template-columns:74px 1fr}.sidebar{padding:18px 10px}.brand-name,.brand-sub,.nav button span:last-child,.profile-mini div{display:none}.brand{justify-content:center}.nav button{justify-content:center}.workspace{grid-template-columns:1fr}.metrics{grid-template-columns:repeat2,1fr}.search{display:none}}
+    @media(max-width:620px){.app{grid-template-columns:1fr}.sidebar{display:none}.topbar{padding0 16px}.content{padding16px}.metrics{grid-template-columns:1fr 1fr}.action-grid,.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}}
+  </style>
+</head>
+<body>
+<main class="app">
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-icon">W</div><div><div class="brand-name">Workplace</div><div class="brand-sub">Request Portal</div></div></div>
+    <nav class="nav">
+      <button class="active"><span class="nav-icon">＋</span><span>New request</span></button>
+      <button><span class="nav-icon">▦</span><span>My requests</span></button>
+      <button><span class="nav-icon">✓</span><span>Approvals</span></button>
+      <button><span class="nav-icon">▦</span><span>Team calendar</span></button>
+      <button><span class="nav-icon">◷</span><span>History</span></button>
+    </nav>
+    <div class="sidebar-footer"><div class="profile-mini"><div class="mini-avatar">VH</div><div><div class="mini-name">Huynh Duc Vinh</div><div class="mini-role">BMW_DN 2</div></div></div></div>
+  </aside>
+  <div class="main">
+    <header class="topbar"><h1>Workplace requests</h1><div class="topbar-actions"><input class="search" placeholder="Search requests"><button class="icon-btn">◉</button><button class="icon-btn">?</button></div></header>
+    <div class="content">
+      <div class="welcome"><div><h2>Good morning, Vinh</h2><p>Manage your work location and leave requests.</p></div><button class="new-btn">＋ New request</button></div>
+      <div class="metrics">
+        <div class="metric"><div class="metric-top"><span class="metric-label">Annual leave</span><span class="metric-icon">◷</span></div><div class="metric-value">13 days</div><div class="metric-note">Available balance</div></div>
+        <div class="metric"><div class="metric-top"><span class="metric-label">Pending</span><span class="metric-icon">◷</span></div><div class="metric-value">3</div><div class="metric-note">Awaiting approval</div></div>
+        <div class="metric"><div class="metric-top"><span class="metric-label">Approved</span><span class="metric-icon">✓</span></div><div class="metric-value">8</div><div class="metric-note">This year</div></div>
+        <div class="metric"><div class="metric-top"><span class="metric-label">WFH</span><span class="metric-icon">⌂</span></div><div class="metric-value">5 days</div><div class="metric-note">Used this month</div></div>
+      </div>
+      <div class="workspace">
+        <section class="panel">
+          <div class="panel-head"><h3>Create request</h3><small>Fill in the details below</small></div>
+          <form class="form" id="requestForm">
+            <div class="action-grid">
+              <button type="button" class="action selected" data-action="WFH"><span class="action-icon">⌂</span><b>WFH</b><small>Change location</small></button>
+              <button type="button" class="action" data-action="AL"><span class="action-icon">◷</span><b>Annual Leave</b><small>Request leave</small></button>
+              <button type="button" class="action" data-action="Flexible"><span class="action-icon">↔</span><b>Flexible</b><small>Change working time</small></button>
+            </div>
+            <div class="form-grid">
+              <div class="field"><label>Team</label><select><option>BMW_DN 2</option><option>TPM VN</option><option>BMW_DN 1</option></select></div>
+              <div class="field" id="leaveCategory" style="display:none"><label>Leave category</label><select><option>Annual Leave</option><option>Paid Leave</option><option>Sick Leave</option><option>Special Leave</option></select></div>
+              <div class="field"><label id="startLabel">Change from date</label><input type="date" value="2027-01-05"></div>
+              <div class="field wfh-range visible" id="wfhRange"><label>Change to date</label><input type="date" value="2027-01-06"></div>
+              <div class="field leave-range" id="leaveRange"><label>End date</label><input type="date" value="2027-01-06"></div>
+              <div class="field flex-range" id="flexRange"><label>Change date</label><input type="date" value="2027-01-06"></div>
+              <div class="field"><label>Reason / handover</label><input id="reason" placeholder="Enter a short reason"></div>
+              <div class="field"><label>Backup person</label><input placeholder="Search employee"></div>
+              <div class="field full leave-range" id="leaveTime"><div class="form-grid"><div class="field"><label>Leave start time</label><input type="time" value="08:30"></div><div class="field"><label>Leave end time</label><input type="time" value="17:30"></div></div></div>
+              <div class="field full flex-range" id="flexTime"><div class="form-grid"><div class="field"><label>Start time</label><input type="time" value="08:30"></div><div class="field"><label>End time</label><input type="time" value="17:30"></div></div></div>
+              <div class="field"><label>Day part</label><select><option>Full day</option><option>Morning</option><option>Afternoon</option></select></div>
+            </div>
+            <div class="submit-row"><button type="button" class="draft">Save draft</button><button type="submit" class="submit">Submit request</button></div>
+          </form>
+        </section>
+        <aside class="panel"><div class="panel-head"><h3>Recent activity</h3><small>Today</small></div><div class="activity">
+          <div class="activity-item"><div class="activity-icon">⌂</div><div><div class="activity-name">WFH change</div><div class="activity-meta">05 Jan · BMW_DN 2</div></div><span class="status pending">Pending</span></div>
+          <div class="activity-item"><div class="activity-icon">◷</div><div><div class="activity-name">Annual Leave</div><div class="activity-meta">12–13 Jan · 2 days</div></div><span class="status approved">Approved</span></div>
+          <div class="activity-item"><div class="activity-icon">↔</div><div><div class="activity-name">Flexible time</div><div class="activity-meta">08:30–17:30 · 3 Jan</div></div><span class="status rejected">Rejected</span></div>
+          <div style="margin-top:12px;border-top:1px solid #eef2f6;padding-top12px">
+            <div style="font-size12px;font-weight800;margin-bottom8px">Linked workbooks</div>
+            <a href="files/Team%20Calendar%202027.xlsx" download style="display:block;font-size11px;margin5px 0">▦ Team Calendar 2027.xlsx</a>
+            <a href="files/WFH%20Overview%202027.xlsx" download style="display:block;font-size11px;margin5px 0">⌂ WFH Overview 2027.xlsx</a>
+            <a href="files/Flexible%20Workhour%202027.xlsm" download style="display:block;font-size11px;margin5px 0">↔ Flexible Workhour 2027.xlsm</a>
+          </div>
+        </div></aside>
+      </div>
+      <div class="page-footer">
+        <div id="footerStatus" class="footer-status wfh"><span class="footer-dot"></span><span id="footerMode">WFH request selected</span></div>
+        <div id="footerHint">Blue theme · location change</div>
+      </div>
+    </div>
+  </div>
+</main>
+<script>
+let selectedAction='WFH';
+document.body.dataset.action='WFH';
+document.querySelectorAll('.action').forEach(button=>{
+  button.addEventListener('click',()=>{
+    document.querySelectorAll('.action').forEach(x=>x.classList.remove('selected'));
+    button.classList.add('selected');selectedAction=button.dataset.action;
+    document.body.dataset.action=selectedAction;
+    document.getElementById('leaveCategory').style.display=selectedAction==='AL'?'grid':'none';
+    document.getElementById('wfhRange').classList.toggle('visible',selectedAction==='WFH');
+    document.getElementById('leaveRange').classList.toggle('visible',selectedAction==='AL');
+    document.getElementById('leaveTime').classList.toggle('visible',selectedAction==='AL');
+    document.getElementById('flexRange').classList.toggle('visible',selectedAction==='Flexible');
+    document.getElementById('flexTime').classList.toggle('visible',selectedAction==='Flexible');
+    document.getElementById('startLabel').textContent=selectedAction==='AL'?'Leave start date':selectedAction==='WFH'?'Change from date':'Change date';
+    const footerStatus=document.getElementById('footerStatus');
+    footerStatus.className='footer-status '+(selectedAction==='AL'?'al':selectedAction==='Flexible'?'flexible':'wfh');
+    document.getElementById('footerMode').textContent=selectedAction==='AL'?'Annual Leave request selected':selectedAction==='Flexible'?'Flexible working time selected':'WFH request selected';
+    document.getElementById('footerHint').textContent=selectedAction==='AL'?'Green theme · leave request':selectedAction==='Flexible'?'Orange theme · time change':'Blue theme · location change';
+  });
+});
+document.getElementById('requestForm').addEventListener('submit',e=>{
+  e.preventDefault();const reason=document.getElementById('reason').value.trim();
+  if(!reason){alert('Please enter a reason.');return}
+  const request={
+    id:'REQ-'+Date.now(),
+    action:selectedAction,
+    reason,
+    status:'Pending',
+    createdAt:new Date().toISOString()
+  };
+  const key='workplaceRequests';
+  const requests=JSON.parse(localStorage.getItem(key)||'[]');
+  requests.unshift(request);
+  localStorage.setItem(key,JSON.stringify(requests));
+  alert('Demo submitted: '+selectedAction+' request');
+});
+</script>
+</body>
+</html>
