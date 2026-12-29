@@ -275,23 +275,30 @@
             </div>
         </div>
     </div>
-
     <script>
         // === DỮ LIỆU ===
-        const TEACHER_PASSWORD = "HDQV1997"; // Bạn có thể đổi mật khẩu ở đây
+        const TEACHER_PASSWORD = "HDQV1997";
         let exams = JSON.parse(localStorage.getItem("exams")) || [];
         let history = JSON.parse(localStorage.getItem("history")) || [];
         let tempExam = { name: "", grade: "", subject: "", questions: [] };
-        let selectedExamIndex = -1;
+        let selectedExam = null;
         let studentName = "";
         let timeLeft = 1800;
         let timerInterval;
 
         // === KIỂM TRA LINK ĐỀ KHI MỞ TRANG ===
         const urlParams = new URLSearchParams(window.location.search);
-        const examIdFromUrl = urlParams.get('exam');
-        if (examIdFromUrl) {
-            showStudentNamePage(examIdFromUrl);
+        const examDataFromUrl = urlParams.get('data');
+        
+        if (examDataFromUrl) {
+            try {
+                const decoded = atob(examDataFromUrl);
+                selectedExam = JSON.parse(decoded);
+                showStudentNamePageDirect();
+            } catch (e) {
+                alert("❌ Link đề không hợp lệ!");
+                showStudentPortal();
+            }
         } else {
             renderExamList();
             renderStudentExamList();
@@ -323,7 +330,7 @@
         }
         function logoutTeacher() {
             hideAllPages();
-            window.history.pushState({}, '', window.location.pathname); // Xóa tham số trên URL
+            window.history.pushState({}, '', window.location.pathname);
         }
         function showStudentPortal() {
             hideAllPages();
@@ -331,16 +338,9 @@
             document.getElementById("studentPortal").classList.remove("hidden");
             renderStudentExamList();
         }
-        function showStudentNamePage(examId) {
+        function showStudentNamePageDirect() {
             hideAllPages();
-            selectedExamIndex = parseInt(examId);
-            const exam = exams[selectedExamIndex];
-            if (!exam) {
-                alert("❌ Đề không tồn tại!");
-                showStudentPortal();
-                return;
-            }
-            document.getElementById("examTitleDisplay").textContent = exam.name;
+            document.getElementById("examTitleDisplay").textContent = selectedExam.name;
             document.getElementById("studentNamePage").classList.remove("hidden");
         }
         function hideAllPages() {
@@ -354,12 +354,13 @@
         }
 
         // === TẠO LINK CHIA SẺ ===
-        function getExamLink(index) {
+        function getExamLink(exam) {
             const baseUrl = window.location.origin + window.location.pathname;
-            return baseUrl + "?exam=" + index;
+            const encoded = btoa(JSON.stringify(exam));
+            return baseUrl + "?data=" + encoded;
         }
         function copyExamLink(index) {
-            const link = getExamLink(index);
+            const link = getExamLink(exams[index]);
             navigator.clipboard.writeText(link).then(() => {
                 alert("✅ Đã copy link! Gửi cho học sinh là làm bài được ngay:\n" + link);
             }).catch(() => {
@@ -379,8 +380,7 @@
                 const text = document.getElementById("importJSON").value;
                 const imported = JSON.parse(text);
                 if (!imported.name || !imported.grade || !imported.subject || !Array.isArray(imported.questions)) {
-                    throw new
-new Error("Thiếu thông tin bắt buộc");
+                    throw new Error("Thiếu thông tin bắt buộc");
                 }
                 exams.push(imported);
                 localStorage.setItem("exams", JSON.stringify(exams));
@@ -442,7 +442,7 @@ new Error("Thiếu thông tin bắt buộc");
                 return;
             }
             div.innerHTML = exams.map((ex, i) => {
-                const link = getExamLink(i);
+                const link = getExamLink(ex);
                 return `
                 <div class="question-box exam-item">
                     <div class="exam-info">
@@ -474,15 +474,13 @@ new Error("Thiếu thông tin bắt buộc");
                 return;
             }
             div.innerHTML = exams.map((ex, i) => {
-                return `<button class="btn-blue" style="width:100%; text-align:left; margin:5px 0;" onclick="showStudentNamePageDirect(${i})">📖 ${ex.name} — Lớp ${ex.grade}, ${ex.subject} (${ex.questions.length} câu)</button>`;
+                return `<button class="btn-blue" style="width:100%; text-align:left; margin:5px 0;" onclick="startExamLocal(${i})">📖 ${ex.name} — Lớp ${ex.grade}, ${ex.subject} (${ex.questions.length} câu)</button>`;
             }).join("");
         }
 
-        function showStudentNamePageDirect(index) {
-            hideAllPages();
-            selectedExamIndex = index;
-            document.getElementById("examTitleDisplay").textContent = exams[index].name;
-            document.getElementById("studentNamePage").classList.remove("hidden");
+        function startExamLocal(index) {
+            selectedExam = exams[index];
+            showStudentNamePageDirect();
         }
 
         // === BẮT ĐẦU LÀM BÀI ===
@@ -492,47 +490,46 @@ new Error("Thiếu thông tin bắt buộc");
             
             hideAllPages();
             document.getElementById("testArea").classList.remove("hidden");
-            document.getElementById("currentExamName").textContent = exams[selectedExamIndex].name;
+            document.getElementById("currentExamName").textContent = selectedExam.name;
             startTimer();
             renderTestContent();
         }
 
         // === HIỂN THỊ NỘI DUNG BÀI KIỂM TRA ===
-function renderTestContent() {
-    const testDiv = document.getElementById("testContent");
-    const exam = exams[selectedExamIndex];
-    testDiv.innerHTML = exam.questions.map((q, i) => {
-        let content = q.content;
-        
-        let html = `<div class="question-box"><p><strong>Câu ${i + 1}:</strong> ${content}</p>`;
-        
-        if (q.type === "Trắc nghiệm") {
-            const opts = q.options || {};
-            html += `
-            <div class="answer-row">
-                <input type="radio" name="q${i}" value="A" id="q${i}a">
-                <label for="q${i}a">A. ${opts.A || ""}</label>
-            </div>
-            <div class="answer-row">
-                <input type="radio" name="q${i}" value="B" id="q${i}b">
-                <label for="q${i}b">B. ${opts.B || ""}</label>
-            </div>
-            <div class="answer-row">
-                <input type="radio" name="q${i}" value="C" id="q${i}c">
-                <label for="q${i}c">C. ${opts.C || ""}</label>
-            </div>
-            <div class="answer-row">
-                <input type="radio" name="q${i}" value="D" id="q${i}d">
-                <label for="q${i}d">D. ${opts.D || ""}</label>
-            </div>`;
-        } else {
-            html += `<textarea rows="3" placeholder="Viết bài làm của em..."></textarea>`;
+        function renderTestContent() {
+            const testDiv = document.getElementById("testContent");
+            const exam = selectedExam;
+            testDiv.innerHTML = exam.questions.map((q, i) => {
+                let content = q.content;
+                
+                let html = `<div class="question-box"><p><strong>Câu ${i + 1}:</strong> ${content}</p>`;
+                
+                if (q.type === "Trắc nghiệm") {
+                    const opts = q.options || {};
+                    html += `
+                    <div class="answer-row">
+                        <input type="radio" name="q${i}" value="A" id="q${i}a">
+                        <label for="q${i}a">A. ${opts.A || ""}</label>
+                    </div>
+                    <div class="answer-row">
+                        <input type="radio" name="q${i}" value="B" id="q${i}b">
+                        <label for="q${i}b">B. ${opts.B || ""}</label>
+                    </div>
+                    <div class="answer-row">
+                        <input type="radio" name="q${i}" value="C" id="q${i}c">
+                        <label for="q${i}c">C. ${opts.C || ""}</label>
+                    </div>
+                    <div class="answer-row">
+                        <input type="radio" name="q${i}" value="D" id="q${i}d">
+                        <label for="q${i}d">D. ${opts.D || ""}</label>
+                    </div>`;
+                } else {
+                    html += `<textarea rows="3" placeholder="Viết bài làm của em..."></textarea>`;
+                }
+                html += `</div>`;
+                return html;
+            }).join("");
         }
-        html += `</div>`;
-        return html;
-    }).join("");
-}
-
 
         // === BẮT ĐẦU ĐỒNG HỒ ĐẾM NGƯỢC ===
         function startTimer() {
@@ -555,7 +552,7 @@ function renderTestContent() {
         // === NỘP BÀI & TÍNH ĐIỂM ===
         function submitTest() {
             clearInterval(timerInterval);
-            const exam = exams[selectedExamIndex];
+            const exam = selectedExam;
             let score = 0;
             let resultHTML = "";
             
@@ -601,15 +598,19 @@ function renderTestContent() {
                 div.innerHTML = "<p style='color:#666;'>Chưa có lịch sử bài làm nào.</p>";
                 return;
             }
-            div.innerHTML = history.map(h => `
-                <div class="question-box">
-                    <strong>👧 Học sinh: ${h.student}</strong>
-                    <p>📖 Đề: ${h.exam}</p>
-                    <p>📅 Ngày: ${h.date}</p>
-                    <p style="font-size:18px; font-weight:bold; color:#16a34a;">✅ Điểm: ${h.score}/${h.total}</p>
-                </div>
-            `).join("");
+
+        div.innerHTML = history.map(h => `
+            <div class="question-box">
+                <strong>👧 Học sinh: ${h.student}</strong>
+                <p>📖 Đề: ${h.exam}</p>
+                <p>📅 Ngày: ${h.date}</p>
+                <p style="font-size:18px; font-weight:bold; color:#16a34a;">✅ Điểm: ${h.score}/${h.total}</p>
+            </div>
+        `).join("");
         }
     </script>
+</body>
+</html>
+
 </body>
 </html>
