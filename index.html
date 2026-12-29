@@ -426,24 +426,72 @@ function decodeExamData(encoded) {
     }
 }
 
+const bundledExamFiles = {
+    "toan6-de1": "exams/toan6-de1.json",
+    "toan6-de2": "exams/toan6-de2.json",
+    "toan6-de3": "exams/toan6-de3.json"
+};
+
+async function compressExamData(data) {
+    if (!("CompressionStream" in window)) return encodeExamData(data);
+    const bytes = new TextEncoder().encode(JSON.stringify(data));
+    const stream = new Blob([bytes]).stream().pipeThrough(new CompressionStream("deflate"));
+    const compressed = new Uint8Array(await new Response(stream).arrayBuffer());
+    let binary = "";
+    for (const byte of compressed) binary += String.fromCharCode(byte);
+    return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+async function decompressExamData(encoded) {
+    if (!("DecompressionStream" in window)) return null;
+    try {
+        const base64 = encoded.replace(/-/g, "+").replace(/_/g, "/");
+        const padded = base64 + "=".repeat((4 - base64.length % 4) % 4);
+        const binary = atob(padded);
+        const bytes = Uint8Array.from(binary, char => char.charCodeAt(0));
+        const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate"));
+        const json = await new Response(stream).text();
+        return JSON.parse(json);
+    } catch (error) {
+        console.error("Giải nén đề thất bại:", error);
+        return null;
+    }
+}
+
 // === KIỂM TRA LINK ĐỀ KHI MỞ TRANG ===
 const urlParams = new URLSearchParams(window.location.search);
 const examDataFromUrl = urlParams.get('data');
+const compressedExamData = urlParams.get('z');
+const examIdFromUrl = urlParams.get('exam');
 
-if (examDataFromUrl) {
+async function openExamFromUrl() {
     try {
-        selectedExam = decodeExamData(examDataFromUrl);
-const linkValidationError = validateExam(selectedExam);
-if (linkValidationError) {
-    throw new Error(linkValidationError);
+        if (examIdFromUrl) {
+            const file = bundledExamFiles[examIdFromUrl];
+            if (!file) throw new Error("Không tìm thấy mã đề");
+            const response = await fetch(file);
+            if (!response.ok) throw new Error("Không thể tải đề");
+            selectedExam = await response.json();
+        } else if (compressedExamData) {
+            selectedExam = await decompressExamData(compressedExamData);
+        } else if (examDataFromUrl) {
+            selectedExam = decodeExamData(examDataFromUrl);
         }
+
+        if (!selectedExam) throw new Error("Dữ liệu đề trống");
+        const linkValidationError = validateExam(selectedExam);
+        if (linkValidationError) throw new Error(linkValidationError);
+        selectedExam = normalizeExam(selectedExam);
         showStudentNamePageDirect();
     } catch (e) {
         alert("❌ Link đề không hợp lệ hoặc bị hỏng!\n\nVui lòng tạo link mới và gửi lại nhé.");
         showStudentPortal();
     }
 }
- else {
+
+if (examIdFromUrl || examDataFromUrl || compressedExamData) {
+    openExamFromUrl();
+} else {
             renderExamList();
             renderStudentExamList();
             renderHistory();
@@ -499,13 +547,22 @@ if (linkValidationError) {
 
 function getExamLink(exam) {
     const baseUrl = window.location.origin + window.location.pathname;
+    if (exam.id && bundledExamFiles[exam.id]) {
+        return baseUrl + "?exam=" + encodeURIComponent(exam.id);
+    }
     const encoded = encodeExamData(exam);
     return baseUrl + "?data=" + encoded;
 }
 
 
-        function copyExamLink(index) {
-            const link = getExamLink(exams[index]);
+        async function copyExamLink(index) {
+            const exam = exams[index];
+            let link = getExamLink(exam);
+            if (!exam.id || !bundledExamFiles[exam.id]) {
+                const compressed = await compressExamData(exam);
+                link = window.location.origin + window.location.pathname +
+                    (compressed !== encodeExamData(exam) ? "?z=" : "?data=") + compressed;
+            }
             navigator.clipboard.writeText(link).then(() => {
                 alert("✅ Đã copy link! Gửi cho học sinh là làm bài được ngay:\n" + link);
             }).catch(() => {
@@ -520,7 +577,7 @@ function getExamLink(exam) {
         function closeImportWindow() {
             document.getElementById("importWindow").classList.add("hidden");
         }
-function importExam() {
+async function importExam() {
     try {
         let text = document.getElementById("importJSON").value.trim();
         if (text.startsWith("```")) {
@@ -539,7 +596,12 @@ function importExam() {
         closeImportWindow();
         
         // ✅ TẠO LINK NGAY SAU KHI IMPORT
-        const newLink = getExamLink(imported);
+        let newLink = getExamLink(imported);
+        if (!imported.id || !bundledExamFiles[imported.id]) {
+            const compressed = await compressExamData(imported);
+            newLink = window.location.origin + window.location.pathname +
+                (compressed !== encodeExamData(imported) ? "?z=" : "?data=") + compressed;
+        }
         alert(`✅ IMPORT ĐỀ THÀNH CÔNG!\n📋 Link gửi cho học sinh:\n${newLink}`);
         
     } catch (err) {
@@ -561,8 +623,11 @@ async function loadBundledExams() {
             const parsed = await response.json();
             const validationError = validateExam(parsed);
             if (validationError) throw new Error(`${file}: ${validationError}`);
-            exams.push(normalizeExam(parsed));
-            loadedCount++;
+            const normalized = normalizeExam(parsed);
+            if (!exams.some(exam => exam.id === normalized.id)) {
+                exams.push(normalized);
+                loadedCount++;
+            }
         }
         localStorage.setItem("exams", JSON.stringify(exams));
         renderExamList();
