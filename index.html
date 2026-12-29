@@ -285,21 +285,46 @@
         let studentName = "";
         let timeLeft = 1800;
         let timerInterval;
+// === HÀM MÃ HÓA / GIẢI MÃ AN TOÀN CHO URL ===
+function encodeExamData(data) {
+    try {
+        const jsonStr = JSON.stringify(data);
+        // Dùng encodeURIComponent để bảo toàn ký tự tiếng Việt
+        return encodeURIComponent(jsonStr);
+    } catch (e) {
+        console.error("Mã hóa thất bại:", e);
+        return "";
+    }
+}
 
-        // === KIỂM TRA LINK ĐỀ KHI MỞ TRANG ===
-        const urlParams = new URLSearchParams(window.location.search);
-        const examDataFromUrl = urlParams.get('data');
-        
-        if (examDataFromUrl) {
-            try {
-                const decoded = b64ToUtf8(examDataFromUrl);
-                selectedExam = JSON.parse(decoded);
-                showStudentNamePageDirect();
-            } catch (e) {
-                alert("❌ Link đề không hợp lệ!");
-                showStudentPortal();
-            }
-        } else {
+function decodeExamData(encoded) {
+    try {
+        // Giải mã trực tiếp, không qua Base64 dễ bị giới hạn độ dài
+        const jsonStr = decodeURIComponent(encoded);
+        return JSON.parse(jsonStr);
+    } catch (e) {
+        console.error("Giải mã thất bại:", e);
+        return null;
+    }
+}
+
+// === KIỂM TRA LINK ĐỀ KHI MỞ TRANG ===
+const urlParams = new URLSearchParams(window.location.search);
+const examDataFromUrl = urlParams.get('data');
+
+if (examDataFromUrl) {
+    try {
+        selectedExam = decodeExamData(examDataFromUrl);
+        if (!selectedExam || !selectedExam.name || !selectedExam.questions) {
+            throw new Error("Dữ liệu không hợp lệ");
+        }
+        showStudentNamePageDirect();
+    } catch (e) {
+        alert("❌ Link đề không hợp lệ hoặc bị hỏng!\n\nVui lòng tạo link mới và gửi lại nhé.");
+        showStudentPortal();
+    }
+}
+ else {
             renderExamList();
             renderStudentExamList();
             renderHistory();
@@ -368,9 +393,10 @@ function b64ToUtf8(str) {
 
 function getExamLink(exam) {
     const baseUrl = window.location.origin + window.location.pathname;
-    const encoded = utf8ToB64(JSON.stringify(exam));
+    const encoded = encodeExamData(exam);
     return baseUrl + "?data=" + encoded;
 }
+
 
         function copyExamLink(index) {
             const link = getExamLink(exams[index]);
