@@ -1,0 +1,29 @@
+{
+  "id": "toan6-cuoi-ky1-de1",
+  "name": "Đề Toán 6 cuối kỳ 1 - Đề 1",
+  "grade": "6",
+  "subject": "Toán",
+  "durationMinutes": 30,
+  "questions": [
+    {"type":"Trắc nghiệm","content":"Giá trị của $12+8\\times3$ là?","options":{"A":"36","B":"60","C":"32","D":"42"},"answer":"A","explain":"Thực hiện nhân trước: $8\\times3=24$, rồi $12+24=36$."},
+    {"type":"Trắc nghiệm","content":"Giá trị của $2^4$ là?","options":{"A":"8","B":"16","C":"32","D":"64"},"answer":"B","explain":"$2^4=2\\times2\\times2\\times2=16$."},
+    {"type":"Trắc nghiệm","content":"Giá trị của $(12+8):4$ là?","options":{"A":"3","B":"4","C":"5","D":"8"},"answer":"C","explain":"Trong ngoặc trước: $12+8=20$, sau đó $20:4=5$."},
+    {"type":"Trắc nghiệm","content":"ƯCLN của 12 và 18 là?","options":{"A":"2","B":"3","C":"36","D":"6"},"answer":"D","explain":"ƯCLN của 12 và 18 là $6$."},
+    {"type":"Trắc nghiệm","content":"BCNN của 4 và 6 là?","options":{"A":"12","B":"2","C":"6","D":"24"},"answer":"A","explain":"Bội chung nhỏ nhất của 4 và 6 là $12$."},
+    {"type":"Trắc nghiệm","content":"Phân số tối giản của $\\frac{12}{18}$ là?","options":{"A":"$\\frac{3}{2}$","B":"$\\frac{2}{3}$","C":"$\\frac{4}{6}$","D":"$\\frac{6}{9}$"},"answer":"B","explain":"Chia tử và mẫu cho $6$: $\\frac{12}{18}=\\frac{2}{3}$."},
+    {"type":"Trắc nghiệm","content":"So sánh $\\frac{3}{4}$ và $\\frac{2}{3}$.","options":{"A":"$\\frac{3}{4}<\\frac{2}{3}$","B":"$\\frac{3}{4}=\\frac{2}{3}$","C":"$\\frac{3}{4}>\\frac{2}{3}$","D":"Không so sánh được"},"answer":"C","explain":"$\\frac{3}{4}=\\frac{9}{12}$ và $\\frac{2}{3}=\\frac{8}{12}$."},
+    {"type":"Trắc nghiệm","content":"Tính $\\frac{1}{2}+\\frac{1}{3}$.","options":{"A":"$\\frac{2}{5}$","B":"$\\frac{1}{6}$","C":"$\\frac{2}{6}$","D":"$\\frac{5}{6}$"},"answer":"D","explain":"$\\frac{1}{2}+\\frac{1}{3}=\\frac{3}{6}+\\frac{2}{6}=\\frac{5}{6}$."},
+    {"type":"Trắc nghiệm","content":"Tính $\\frac{3}{4}-\\frac{1}{2}$.","options":{"A":"$\\frac{1}{4}$","B":"$\\frac{2}{4}$","C":"$\\frac{1}{2}$","D":"$\\frac{5}{4}$"},"answer":"A","explain":"$\\frac{3}{4}-\\frac{2}{4}=\\frac{1}{4}$."},
+    {"type":"Trắc nghiệm","content":"Tính $\\frac{2}{3}\\times\\frac{3}{4}$.","options":{"A":"$\\frac{8}{9}$","B":"$\\frac{1}{2}$","C":"$\\frac{5}{7}$","D":"$\\frac{6}{7}$"},"answer":"B","explain":"$\\frac{2\\times3}{3\\times4}=\\frac{6}{12}=\\frac{1}{2}$."},
+    {"type":"Trắc nghiệm","content":"Tính $\\frac{5}{6}:5$.","options":{"A":"$\\frac{25}{6}$","B":"$\\frac{1}{5}$","C":"$\\frac{1}{6}$","D":"$\\frac{6}{5}$"},"answer":"C","explain":"$\\frac{5}{6}:5=\\frac{5}{6}\\times\\frac{1}{5}=\\frac{1}{6}$."},
+    {"type":"Trắc nghiệm","content":"Viết hỗn số $2\\frac{1}{2}$ thành phân số.","options":{"A":"$\\frac{3}{2}$","B":"$\\frac{2}{5}$","C":"$\\frac{21}{2}$","D":"$\\frac{5}{2}$"},"answer":"D","explain":"$2\\frac{1}{2}=\\frac{2\\times2+1}{2}=\\frac{5}{2}$."},
+    {"type":"Trắc nghiệm","content":"Số nào chia hết cho cả 2 và 3?","options":{"A":"126","B":"125","C":"127","D":"121"},"answer":"A","explain":"126 tận cùng là 6 và $1+2+6=9$ nên chia hết cho 2 và 3."},
+    {"type":"Trắc nghiệm","content":"Tính nhanh $25\\times17\\times4$.","options":{"A":"170","B":"1700","C":"17000","D":"174"},"answer":"B","explain":"$25\\times4\\times17=100\\times17=1700$."},
+    {"type":"Trắc nghiệm","content":"Hình vuông cạnh 5 cm có chu vi là?","options":{"A":"10 cm","B":"25 cm","C":"20 cm","D":"15 cm"},"answer":"C","explain":"Chu vi bằng $4\\times5=20$ cm."},
+    {"type":"Trắc nghiệm","content":"Một góc vuông có số đo là?","options":{"A":"45°","B":"180°","C":"360°","D":"90°"},"answer":"D","explain":"Góc vuông có số đo $90^\\circ$."},
+    {"type":"Trắc nghiệm","content":"Trung điểm M của đoạn thẳng AB dài 8 cm. AM bằng?","options":{"A":"4 cm","B":"2 cm","C":"8 cm","D":"16 cm"},"answer":"A","explain":"$AM=AB:2=8:2=4$ cm."},
+    {"type":"Trắc nghiệm","content":"Viết $\\frac{3}{10}$ dưới dạng số thập phân.","options":{"A":"0,03","B":"0,3","C":"3,10","D":"3,1"},"answer":"B","explain":"$\\frac{3}{10}=0,3$."},
+    {"type":"Trắc nghiệm","content":"Lớp có 40 học sinh, $\\frac{1}{5}$ thích bóng đá. Số học sinh thích bóng đá là?","options":{"A":"5 bạn","B":"10 bạn","C":"8 bạn","D":"20 bạn"},"answer":"C","explain":"$40\\times\\frac{1}{5}=8$ bạn."},
+    {"type":"Trắc nghiệm","content":"45 phút bằng bao nhiêu phần của 1 giờ?","options":{"A":"$\\frac{1}{2}$ giờ","B":"$\\frac{4}{3}$ giờ","C":"$\\frac{3}{10}$ giờ","D":"$\\frac{3}{4}$ giờ"},"answer":"D","explain":"$45:60=\\frac{3}{4}$ giờ."}
+  ]
+}

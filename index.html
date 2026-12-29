@@ -176,6 +176,7 @@
             
             <button class="btn-orange" onclick="openExamWindow()">➕ TẠO ĐỀ TỪNG CÂU</button>
             <button class="btn-blue" onclick="openImportWindow()">📥 IMPORT TOÀN BỘ ĐỀ JSON</button>
+            <button class="btn-blue" onclick="loadBundledExams()">📚 TẢI 3 ĐỀ TOÁN MẪU</button>
 
             <!-- KHUNG IMPORT JSON -->
             <div id="importWindow" class="card hidden" style="border: 3px solid #1d4ed8; margin-top: 15px;">
@@ -333,16 +334,70 @@
             }).join("");
         }
 
-        function isValidExam(exam) {
-            return exam &&
-                typeof exam.name === "string" && exam.name.trim() &&
-                typeof exam.grade !== "undefined" &&
-                typeof exam.subject === "string" &&
-                Array.isArray(exam.questions) &&
-                exam.questions.every(question =>
-                    typeof question.content === "string" &&
-                    ["Trắc nghiệm", "Tự luận"].includes(question.type)
-                );
+        function validateExam(exam) {
+            if (!exam || typeof exam !== "object" || Array.isArray(exam)) {
+                return "JSON phải là một object đề thi.";
+            }
+            if (typeof exam.name !== "string" || !exam.name.trim()) {
+                return "Thiếu trường name hoặc name không phải chuỗi.";
+            }
+            if (!["6", "7", "8", "9", "10", "11", "12"].includes(String(exam.grade))) {
+                return "Trường grade phải là khối hợp lệ (ví dụ: \"6\").";
+            }
+            if (typeof exam.subject !== "string" || !exam.subject.trim()) {
+                return "Thiếu trường subject.";
+            }
+            if (!Array.isArray(exam.questions) || exam.questions.length === 0) {
+                return "Trường questions phải là mảng và có ít nhất 1 câu.";
+            }
+
+            for (let i = 0; i < exam.questions.length; i++) {
+                const question = exam.questions[i];
+                const position = i + 1;
+                if (!question || typeof question !== "object") {
+                    return `Câu ${position} không phải object.`;
+                }
+                if (typeof question.content !== "string" || !question.content.trim()) {
+                    return `Câu ${position}: thiếu content.`;
+                }
+                if (!["Trắc nghiệm", "Tự luận"].includes(question.type)) {
+                    return `Câu ${position}: type phải là "Trắc nghiệm" hoặc "Tự luận".`;
+                }
+                if (question.type === "Trắc nghiệm") {
+                    const options = question.options;
+                    if (!options || typeof options !== "object" || Array.isArray(options)) {
+                        return `Câu ${position}: thiếu object options.`;
+                    }
+                    if (!["A", "B", "C", "D"].includes(String(question.answer).trim().toUpperCase())) {
+                        return `Câu ${position}: answer phải là A, B, C hoặc D.`;
+                    }
+                    for (const letter of ["A", "B", "C", "D"]) {
+                        if (typeof options[letter] !== "string" || !options[letter].trim()) {
+                            return `Câu ${position}: thiếu phương án ${letter}.`;
+                        }
+                    }
+                }
+            }
+            return "";
+        }
+
+        function normalizeExam(exam) {
+            return {
+                ...exam,
+                name: exam.name.trim(),
+                grade: String(exam.grade).trim(),
+                subject: exam.subject.trim(),
+                durationMinutes: Math.max(1, Math.min(180, Number(exam.durationMinutes) || 30)),
+                questions: exam.questions.map(question => ({
+                    ...question,
+                    content: question.content.trim(),
+                    explain: typeof question.explain === "string" ? question.explain.trim() : "",
+                    answer: question.type === "Trắc nghiệm"
+                        ? String(question.answer).trim().toUpperCase()
+                        : "",
+                    options: question.type === "Trắc nghiệm" ? question.options : {}
+                }))
+            };
         }
 
 // === HÀM MÃ HÓA / GIẢI MÃ AN TOÀN CHO URL ===
@@ -378,8 +433,9 @@ const examDataFromUrl = urlParams.get('data');
 if (examDataFromUrl) {
     try {
         selectedExam = decodeExamData(examDataFromUrl);
-if (!isValidExam(selectedExam)) {
-            throw new Error("Dữ liệu không hợp lệ");
+const linkValidationError = validateExam(selectedExam);
+if (linkValidationError) {
+    throw new Error(linkValidationError);
         }
         showStudentNamePageDirect();
     } catch (e) {
@@ -466,14 +522,16 @@ function getExamLink(exam) {
         }
 function importExam() {
     try {
-        const text = document.getElementById("importJSON").value;
-        const imported = JSON.parse(text);
-        if (!isValidExam(imported)) throw new Error("Thiếu thông tin bắt buộc hoặc loại câu hỏi không hợp lệ");
-        imported.questions = imported.questions.map(question => ({
-            ...question,
-            answer: String(question.answer || "").trim().toUpperCase(),
-            options: question.options && typeof question.options === "object" ? question.options : {}
-        }));
+        let text = document.getElementById("importJSON").value.trim();
+        if (text.startsWith("```")) {
+            text = text
+                .replace(/^```(?:json)?\s*/i, "")
+                .replace(/\s*```$/, "");
+        }
+        const parsed = JSON.parse(text);
+        const validationError = validateExam(parsed);
+        if (validationError) throw new Error(validationError);
+        const imported = normalizeExam(parsed);
         exams.push(imported);
         localStorage.setItem("exams", JSON.stringify(exams));
         renderExamList();
@@ -486,6 +544,33 @@ function importExam() {
         
     } catch (err) {
         alert("❌ Lỗi JSON: " + err.message + "\nKiểm tra lại dấu ngoặc, dấu phẩy nhé!");
+    }
+}
+
+async function loadBundledExams() {
+    const files = [
+        "exams/toan6-de1.json",
+        "exams/toan6-de2.json",
+        "exams/toan6-de3.json"
+    ];
+    let loadedCount = 0;
+    try {
+        for (const file of files) {
+            const response = await fetch(file);
+            if (!response.ok) throw new Error(`Không thể tải ${file}`);
+            const parsed = await response.json();
+            const validationError = validateExam(parsed);
+            if (validationError) throw new Error(`${file}: ${validationError}`);
+            exams.push(normalizeExam(parsed));
+            loadedCount++;
+        }
+        localStorage.setItem("exams", JSON.stringify(exams));
+        renderExamList();
+        renderStudentExamList();
+        alert(`✅ Đã tải ${loadedCount}/3 đề Toán 6 mẫu.`);
+    } catch (error) {
+        console.error("Tải đề mẫu thất bại:", error);
+        alert("❌ Không thể tải đề mẫu: " + error.message);
     }
 }
 
