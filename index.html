@@ -292,7 +292,7 @@
         
         if (examDataFromUrl) {
             try {
-                const decoded = atob(examDataFromUrl);
+                const decoded = b64ToUtf8(examDataFromUrl);
                 selectedExam = JSON.parse(decoded);
                 showStudentNamePageDirect();
             } catch (e) {
@@ -353,12 +353,25 @@
             document.getElementById("newExamWindow").classList.add("hidden");
         }
 
-        // === TẠO LINK CHIA SẺ ===
-        function getExamLink(exam) {
-            const baseUrl = window.location.origin + window.location.pathname;
-            const encoded = btoa(JSON.stringify(exam));
-            return baseUrl + "?data=" + encoded;
-        }
+// === HÀM MÃ HÓA / GIẢI MÃ HỖ TRỢ TIẾNG VIỆT ===
+function utf8ToB64(str) {
+    return btoa(encodeURIComponent(str).replace(/%([0-9A-F]{2})/g,
+        function toSolidBytes(match, p1) {
+            return String.fromCharCode('0x' + p1);
+        }));
+}
+function b64ToUtf8(str) {
+    return decodeURIComponent(atob(str).split('').map(function(c) {
+        return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+    }).join(''));
+}
+
+function getExamLink(exam) {
+    const baseUrl = window.location.origin + window.location.pathname;
+    const encoded = utf8ToB64(JSON.stringify(exam));
+    return baseUrl + "?data=" + encoded;
+}
+
         function copyExamLink(index) {
             const link = getExamLink(exams[index]);
             navigator.clipboard.writeText(link).then(() => {
