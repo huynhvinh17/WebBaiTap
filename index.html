@@ -141,6 +141,17 @@
             margin: 0;
             width: auto;
         }
+        .exam-image,
+        .question-image {
+            display: block;
+            max-width: 100%;
+            max-height: 420px;
+            width: auto;
+            height: auto;
+            margin: 12px auto;
+            border-radius: 10px;
+            object-fit: contain;
+        }
 
     </style>
 </head>
@@ -196,6 +207,7 @@
   ]
 }`}></textarea>
                 <button class="btn-green" onclick="importExam()">✅ IMPORT ĐỀ</button>
+                <button class="btn-blue" onclick="exportImportedExamTemplate()">📤 XUẤT JSON ĐỂ ĐĂNG ĐỀ</button>
                 <button class="btn-red" onclick="closeImportWindow()">❌ ĐÓNG</button>
             </div>
 
@@ -229,6 +241,8 @@
             </select>
             <label>Thời gian làm bài (phút):</label>
             <input type="number" id="examDuration" min="1" max="180" value="30">
+            <label>Ảnh minh họa cho đề (đường dẫn nội bộ hoặc URL):</label>
+            <input type="text" id="examImage" placeholder="Ví dụ: images/toan6/de1/banner.png">
             <label>Loại câu hỏi:</label>
             <select id="qType">
                 <option>Trắc nghiệm</option>
@@ -236,6 +250,8 @@
             </select>
             <label>Nội dung câu hỏi (Hỗ trợ LaTeX $...$):</label>
             <textarea id="qContent" rows="3" placeholder="Ví dụ: Giải phương trình $2x + 3 = 11$"></textarea>
+            <label>Ảnh minh họa cho câu hỏi (đường dẫn nội bộ hoặc URL):</label>
+            <input type="text" id="qImage" placeholder="Ví dụ: images/toan6/de1/cau-01.png">
             <label>Đáp án đúng (A/B/C/D - chỉ trắc nghiệm):</label>
             <input type="text" id="qAnswer" placeholder="A">
             <label>Các phương án (chỉ trắc nghiệm):</label>
@@ -298,7 +314,7 @@
 
         let exams = loadArray("exams");
         let history = loadArray("history");
-        let tempExam = { name: "", grade: "", subject: "", durationMinutes: 30, questions: [] };
+        let tempExam = { name: "", grade: "", subject: "", durationMinutes: 30, image: "", questions: [] };
         let selectedExam = null;
         let studentName = "";
         let timeLeft = 1800;
@@ -313,6 +329,11 @@
                 '"': "&quot;",
                 "'": "&#039;"
             })[char]);
+        }
+
+        function renderExamImage(image, className = "question-image") {
+            if (!image) return "";
+            return `<img class="${className}" src="${escapeHtml(image)}" alt="Hình minh họa" loading="lazy">`;
         }
 
         function renderLatexText(value) {
@@ -387,10 +408,12 @@
                 name: exam.name.trim(),
                 grade: String(exam.grade).trim(),
                 subject: exam.subject.trim(),
+                image: typeof exam.image === "string" ? exam.image.trim() : "",
                 durationMinutes: Math.max(1, Math.min(180, Number(exam.durationMinutes) || 30)),
                 questions: exam.questions.map(question => ({
                     ...question,
                     content: question.content.trim(),
+                    image: typeof question.image === "string" ? question.image.trim() : "",
                     explain: typeof question.explain === "string" ? question.explain.trim() : "",
                     answer: question.type === "Trắc nghiệm"
                         ? String(question.answer).trim().toUpperCase()
@@ -400,82 +423,17 @@
             };
         }
 
-// === HÀM MÃ HÓA / GIẢI MÃ AN TOÀN CHO URL ===
-function encodeExamData(data) {
-    try {
-        const jsonStr = JSON.stringify(data);
-        // Dùng encodeURIComponent để bảo toàn ký tự tiếng Việt
-        return encodeURIComponent(jsonStr);
-    } catch (e) {
-        console.error("Mã hóa thất bại:", e);
-        return "";
-    }
-}
-
-function decodeExamData(encoded) {
-    try {
-        // URLSearchParams đã giải mã lớp đầu tiên của query string.
-        try {
-            return JSON.parse(decodeURIComponent(encoded));
-        } catch (error) {
-            return JSON.parse(encoded);
-        }
-    } catch (e) {
-        console.error("Giải mã thất bại:", e);
-        return null;
-    }
-}
-
-const bundledExamFiles = {
-    "toan6-de1": "exams/toan6-de1.json",
-    "toan6-de2": "exams/toan6-de2.json",
-    "toan6-de3": "exams/toan6-de3.json"
-};
-
-async function compressExamData(data) {
-    if (!("CompressionStream" in window)) return encodeExamData(data);
-    const bytes = new TextEncoder().encode(JSON.stringify(data));
-    const stream = new Blob([bytes]).stream().pipeThrough(new CompressionStream("deflate"));
-    const compressed = new Uint8Array(await new Response(stream).arrayBuffer());
-    let binary = "";
-    for (const byte of compressed) binary += String.fromCharCode(byte);
-    return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-}
-
-async function decompressExamData(encoded) {
-    if (!("DecompressionStream" in window)) return null;
-    try {
-        const base64 = encoded.replace(/-/g, "+").replace(/_/g, "/");
-        const padded = base64 + "=".repeat((4 - base64.length % 4) % 4);
-        const binary = atob(padded);
-        const bytes = Uint8Array.from(binary, char => char.charCodeAt(0));
-        const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate"));
-        const json = await new Response(stream).text();
-        return JSON.parse(json);
-    } catch (error) {
-        console.error("Giải nén đề thất bại:", error);
-        return null;
-    }
-}
-
 // === KIỂM TRA LINK ĐỀ KHI MỞ TRANG ===
 const urlParams = new URLSearchParams(window.location.search);
-const examDataFromUrl = urlParams.get('data');
-const compressedExamData = urlParams.get('z');
 const examIdFromUrl = urlParams.get('exam');
 
 async function openExamFromUrl() {
     try {
         if (examIdFromUrl) {
-            const file = bundledExamFiles[examIdFromUrl];
-            if (!file) throw new Error("Không tìm thấy mã đề");
+            const file = `exams/${examIdFromUrl}.json`;
             const response = await fetch(file);
             if (!response.ok) throw new Error("Không thể tải đề");
             selectedExam = await response.json();
-        } else if (compressedExamData) {
-            selectedExam = await decompressExamData(compressedExamData);
-        } else if (examDataFromUrl) {
-            selectedExam = decodeExamData(examDataFromUrl);
         }
 
         if (!selectedExam) throw new Error("Dữ liệu đề trống");
@@ -489,7 +447,7 @@ async function openExamFromUrl() {
     }
 }
 
-if (examIdFromUrl || examDataFromUrl || compressedExamData) {
+if (examIdFromUrl) {
     openExamFromUrl();
 } else {
             renderExamList();
@@ -534,6 +492,12 @@ if (examIdFromUrl || examDataFromUrl || compressedExamData) {
             hideAllPages();
             document.getElementById("examTitleDisplay").textContent = selectedExam.name;
             document.getElementById("studentNamePage").classList.remove("hidden");
+            const oldImage = document.getElementById("studentExamImage");
+            if (oldImage) oldImage.remove();
+            if (selectedExam.image) {
+                const page = document.getElementById("studentNamePage");
+                page.insertAdjacentHTML("afterbegin", renderExamImage(selectedExam.image, "exam-image").replace("<img ", '<img id="studentExamImage" '));
+            }
         }
         function hideAllPages() {
             document.getElementById("teacherPage").classList.add("hidden");
@@ -547,21 +511,29 @@ if (examIdFromUrl || examDataFromUrl || compressedExamData) {
 
 function getExamLink(exam) {
     const baseUrl = window.location.origin + window.location.pathname;
-    if (exam.id && bundledExamFiles[exam.id]) {
+    if (exam.id) {
         return baseUrl + "?exam=" + encodeURIComponent(exam.id);
     }
-    const encoded = encodeExamData(exam);
-    return baseUrl + "?data=" + encoded;
+    return baseUrl;
 }
 
 
         async function copyExamLink(index) {
             const exam = exams[index];
-            let link = getExamLink(exam);
-            if (!exam.id || !bundledExamFiles[exam.id]) {
-                const compressed = await compressExamData(exam);
-                link = window.location.origin + window.location.pathname +
-                    (compressed !== encodeExamData(exam) ? "?z=" : "?data=") + compressed;
+            const link = getExamLink(exam);
+            if (!exam.id) {
+                alert("Đề thiếu mã id. Hãy thêm id vào JSON hoặc tạo lại đề.");
+                return;
+            }
+            try {
+                const response = await fetch(`exams/${exam.id}.json`);
+                if (!response.ok) {
+                    alert("Đề chỉ tồn tại trên máy hiện tại. Hãy xuất JSON và đặt file vào thư mục exams trên máy chủ để link hoạt động.");
+                    return;
+                }
+            } catch (error) {
+                alert("Không thể xác minh đề trên máy chủ.");
+                return;
             }
             navigator.clipboard.writeText(link).then(() => {
                 alert("✅ Đã copy link! Gửi cho học sinh là làm bài được ngay:\n" + link);
@@ -595,17 +567,31 @@ async function importExam() {
         renderStudentExamList();
         closeImportWindow();
         
-        // ✅ TẠO LINK NGAY SAU KHI IMPORT
-        let newLink = getExamLink(imported);
-        if (!imported.id || !bundledExamFiles[imported.id]) {
-            const compressed = await compressExamData(imported);
-            newLink = window.location.origin + window.location.pathname +
-                (compressed !== encodeExamData(imported) ? "?z=" : "?data=") + compressed;
-        }
-        alert(`✅ IMPORT ĐỀ THÀNH CÔNG!\n📋 Link gửi cho học sinh:\n${newLink}`);
+        alert("✅ IMPORT ĐỀ THÀNH CÔNG!\nĐể tạo link ngắn cho máy khác, lưu file JSON vào thư mục exams với tên trùng id của đề.");
         
     } catch (err) {
         alert("❌ Lỗi JSON: " + err.message + "\nKiểm tra lại dấu ngoặc, dấu phẩy nhé!");
+    }
+}
+
+function exportImportedExamTemplate() {
+    try {
+        let text = document.getElementById("importJSON").value.trim();
+        if (text.startsWith("```")) {
+            text = text.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
+        }
+        const parsed = normalizeExam(JSON.parse(text));
+        const validationError = validateExam(parsed);
+        if (validationError) throw new Error(validationError);
+        const blob = new Blob([JSON.stringify(parsed, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `${parsed.id || "de-thi"}.json`;
+        link.click();
+        URL.revokeObjectURL(url);
+    } catch (error) {
+        alert("❌ Không thể xuất JSON: " + error.message);
     }
 }
 
@@ -642,7 +628,7 @@ async function loadBundledExams() {
 
         // === TẠO ĐỀ TỪNG CÂU ===
         function openExamWindow() {
-            tempExam = { name: "", grade: "", subject: "", durationMinutes: 30, questions: [] };
+            tempExam = { name: "", grade: "", subject: "", durationMinutes: 30, image: "", questions: [] };
             document.getElementById("newExamWindow").classList.remove("hidden");
         }
         function closeExamWindow() {
@@ -651,6 +637,7 @@ async function loadBundledExams() {
         function addQuestionToExam() {
             const type = document.getElementById("qType").value;
             const content = document.getElementById("qContent").value.trim();
+            const image = document.getElementById("qImage").value.trim();
             const answer = document.getElementById("qAnswer").value.trim().toUpperCase();
             const explain = document.getElementById("qExplain").value.trim();
             
@@ -670,13 +657,14 @@ async function loadBundledExams() {
                     alert("❌ Nhập đầy đủ cả 4 phương án!");
                     return;
                 }
-                tempExam.questions.push({ type, content, options, answer, explain });
+                tempExam.questions.push({ type, content, image, options, answer, explain });
             } else {
-                tempExam.questions.push({ type, content, answer: "", explain });
+                tempExam.questions.push({ type, content, image, answer: "", explain });
             }
             
             alert(`✅ Đã thêm! Tổng: ${tempExam.questions.length} câu`);
             document.getElementById("qContent").value = "";
+            document.getElementById("qImage").value = "";
             document.getElementById("qAnswer").value = "";
             document.getElementById("qExplain").value = "";
             ["A", "B", "C", "D"].forEach(letter =>
@@ -687,6 +675,7 @@ async function loadBundledExams() {
             tempExam.name = document.getElementById("examName").value.trim();
             tempExam.grade = document.getElementById("examGrade").value;
             tempExam.subject = document.getElementById("examSubject").value;
+            tempExam.image = document.getElementById("examImage").value.trim();
             tempExam.durationMinutes = Math.max(1, Math.min(180,
                 Number(document.getElementById("examDuration").value) || 30
             ));
@@ -718,6 +707,7 @@ async function loadBundledExams() {
                     <div class="exam-info">
                         <strong>${escapeHtml(ex.name)}</strong>
                         <p>Lớp ${escapeHtml(ex.grade)} | ${escapeHtml(ex.subject)} | ${ex.questions.length} câu</p>
+                        ${renderExamImage(ex.image, "exam-image")}
                         <div class="link-box">🔗 ${escapeHtml(link)}</div>
                     </div>
                     <div class="exam-actions">
@@ -772,6 +762,7 @@ async function loadBundledExams() {
             const exam = selectedExam;
             testDiv.innerHTML = exam.questions.map((q, i) => {
                 let html = `<div class="question-box"><p><strong>Câu ${i + 1}:</strong> ${renderLatexText(q.content)}</p>`;
+                html += renderExamImage(q.image);
                 
                 if (q.type === "Trắc nghiệm") {
                     const opts = q.options || {};
